@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+{% load static %}
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Light College Katikamu - Home</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+    <!-- AOS CSS -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <style>
+        body {
+            font-family: 'Open Sans', sans-serif;
+            color: #e0e0e0;
+            background: #1a1a1a;
+            overflow-x: hidden;
+            margin: 0;
+            padding: 0;
+            height: 100%;
+        }
+        h1, h2, h3 {
+            font-family: 'Montserrat', sans-serif;
+        }
+        /* Custom Cursor */
+        body {
+            cursor: url('{% static "image/cursor.png" %}'), auto;
+        }
+        a:hover {
+            cursor: url('{% static "image/cursor-hover.png" %}'), pointer;
+        }
+        /* Glassmorphism Navbar */
+        .navbar {
+            background: rgba(0, 74, 173, 0.2);
+            backdrop-filter: blur(10px);
+            padding: 15px 0;
+            transition: background 0.3s;
+            position: fixed;
+            width: 100%;
+            z-index: 1000;
+        }
+        .navbar.scrolled {
+            background: rgba(0, 74, 173, 0.9);
+        }
+        .navbar-brand img {
+            height: 50px;
+            transition: transform 0.3s;
+        }
+        .navbar-brand img:hover {
+            transform: scale(1.1);
+        }
+        .navbar-nav .nav-link {
+            color: #e0e0e0 !important;
+            font-weight: 600;
+            padding: 10px 20px;
+            position: relative;
+            transition: transform 0.3s, text-shadow 0.3s;
+        }
+        .navbar-nav .nav-link:hover {
+            transform: scale(1.1);
+            text-shadow: 0 0 10px #ffd700;
+        }
+        .navbar-nav .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(to right, #ffd700, #d4a017);
+            transition: width 0.3s ease;
+        }
+        .navbar-nav .nav-link:hover::after {
+            width: 100%;
+        }
+        /* Sparkle Effect Canvas */
+        .sparkle-canvas {
+            position: absolute;
+            pointer-events: none;
+            z-index: 1001;
+        }
+        /* Register and Fees Buttons */
+        .btn-register {
+            background: #ffd700;
+            color: #004aad;
+            font-weight: bold;
+            padding: 10px 20px;
+            border-radius: 25px;
+            animation: pulse 2s infinite;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .btn-register:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 15px #ffd700;
+            color: #004aad;
+        }
+        .btn-fees {
+            background: linear-gradient(135deg, #007b7b, #003087);
+            color: #e0e0e0;
+            font-weight: bold;
+            padding: 10px 20px;
+            border-radius: 25px;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .btn-fees:hover {
+            transform: scale(1.1) rotate(2deg);
+            box-shadow: 0 0 15px #007b7b;
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 215, 0, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(255, 215, 0, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 215, 0, 0); }
+        }
+        /* Hero Section */
+        .hero-section {
+            position: relative;
+            height: 100vh;
+            overflow: hidden;
+        }
+        .hero-slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transition: opacity 1s ease;
+        }
+        .hero-slide.active {
+            opacity: 1;
+        }
+        .hero-slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: scale(1.1);
+            transition: transform 10s ease;
+        }
+        .hero-slide.active img {
+            transform: scale(1);
+        }
+        .hero-slide .gradient-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 50%;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.9), transparent);
+            z-index: 1;
+        }
+        .hero-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            z-index: 2;
+            animation: slideUp 1s ease;
+        }
+        .hero-content h1 {
+            font-size: 4rem;
+            color: #ffd700;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+        .hero-content p {
+            font-size: 1.5rem;
+            color: #e0e0e0;
+            margin: 20px 0;
+        }
+        .hero-content .btn {
+            margin: 10px;
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .hero-content .btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+        }
+        #particles-js {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Wave Divider */
+        .wave-divider {
+            position: relative;
+            height: 100px;
+            background: url('data:image/svg+xml;utf8,<svg viewBox="0 0 1200 120" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><path d="M0,0V46.29c47.79,22.2,103.59,32.17,158,28,70.36-5.37,136.33-33.31,206.8-37.5C438.64,32.43,512.34,53.67,583,72.05c69.27,18,138.3,24.88,209.4,13.08,36.15-6,69.85-17.84,104.45-29.34C989.49,25,1113.64,31.08,1200,36.86V0Z" fill="%231a1a1a"/></svg>') no-repeat center bottom;
+            background-size: 100% 100%;
+        }
+        /* Quick Facts */
+        .quick-facts .card {
+            perspective: 1000px;
+            border: none;
+            background: linear-gradient(135deg, #003087, #007b7b);
+            color: #e0e0e0;
+            height: 200px;
+            cursor: pointer;
+        }
+        .quick-facts .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+        .quick-facts .card:hover .card-inner {
+            transform: rotateY(180deg);
+        }
+        .quick-facts .card-front, .quick-facts .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            padding: 20px;
+            text-align: center;
+        }
+        .quick-facts .card-back {
+            transform: rotateY(180deg);
+            background: #d4a017;
+            color: #004aad;
+        }
+        /* Welcome Timeline */
+        .welcome-timeline {
+            position: relative;
+            padding: 60px 0;
+            background: #2c2c2c;
+        }
+        .timeline::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            width: 4px;
+            background: #004aad;
+            transform: translateX(-50%);
+        }
+        .timeline-item {
+            position: relative;
+            margin: 40px 0;
+            width: 50%;
+        }
+        .timeline-item.left {
+            left: 0;
+            text-align: right;
+            padding-right: 40px;
+        }
+        .timeline-item.right {
+            left: 50%;
+            padding-left: 40px;
+        }
+        .timeline-item .content {
+            background: #3a3a3a;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        .timeline-item .dot {
+            position: absolute;
+            top: 50%;
+            width: 20px;
+            height: 20px;
+            background: #ffd700;
+            border-radius: 50%;
+            transform: translateY(-50%);
+        }
+        .timeline-item.left .dot {
+            right: -10px;
+        }
+        .timeline-item.right .dot {
+            left: -10px;
+        }
+        /* Testimonials */
+        .testimonials {
+            background: linear-gradient(135deg, #003087, #007b7b);
+            color: #e0e0e0;
+            padding: 60px 0;
+            position: relative;
+        }
+        .testimonial-slider {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 300px;
+        }
+        .testimonial-avatar {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            overflow: hidden;
+            transition: transform 0.5s, opacity 0.5s;
+        }
+        .testimonial-avatar img {
+            width: 100%;
+            height: 100%;
+            max-width: 80px;
+            max-height: 80px;
+            object-fit: cover;
+        }
+        .testimonial-avatar.active {
+            transform: scale(1.5);
+            z-index: 2;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+        }
+        .testimonial-content {
+            text-align: center;
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+        .testimonial-content.active {
+            opacity: 1;
+        }
+        /* Responsive Adjustments for Testimonials */
+        @media (max-width: 768px) {
+            .testimonial-avatar {
+                width: 60px;
+                height: 60px;
+            }
+            .testimonial-avatar img {
+                max-width: 60px;
+                max-height: 60px;
+            }
+            .testimonial-avatar.active {
+                transform: scale(1.3);
+            }
+            .testimonial-slider {
+                height: 250px;
+            }
+        }
+        /* News & Events */
+        .news-events {
+            padding: 60px 0;
+            background: #1a1a1a;
+        }
+        .masonry-grid {
+            column-count: 3;
+            column-gap: 20px;
+        }
+        .news-card {
+            break-inside: avoid;
+            margin-bottom: 20px;
+            background: #2c2c2c;
+            border-radius: 10px;
+            overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .news-card:hover {
+            transform: scale(1.05) rotate(2deg);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5);
+        }
+        .news-card img {
+            width: 100%;
+            height: 200px;
+            max-width: 100%;
+            max-height: 200px;
+            object-fit: cover;
+            border-radius: 10px 10px 0 0;
+            display: block;
+        }
+        .news-card .card-body {
+            padding: 20px;
+            color: #e0e0e0;
+        }
+        /* Responsive Adjustments for News */
+        @media (max-width: 992px) {
+            .masonry-grid {
+                column-count: 2;
+            }
+        }
+        @media (max-width: 576px) {
+            .masonry-grid {
+                column-count: 1;
+            }
+            .news-card img {
+                height: 150px;
+                max-height: 150px;
+            }
+        }
+        /* Footer */
+        footer {
+            background: #004aad;
+            color: #e0e0e0;
+            padding: 60px 0;
+            width: 100%;
+            position: relative;
+        }
+        .social-icons a, .admin-links a {
+            display: inline-block;
+            margin: 0 10px;
+            transition: transform 0.3s, color 0.3s;
+        }
+        .social-icons a:hover {
+            transform: scale(1.2);
+        }
+        .admin-links a {
+            color: #b0b0b0;
+            font-size: 0.9rem;
+        }
+        .admin-links a:hover {
+            color: #ffd700;
+            text-decoration: underline;
+        }
+        .newsletter-form input {
+            padding: 10px;
+            border: none;
+            border-radius: 5px 0 0 5px;
+            background: #3a3a3a;
+            color: #e0e0e0;
+        }
+        .newsletter-form button {
+            padding: 10px 20px;
+            border: none;
+            background: #ffd700;
+            color: #004aad;
+            border-radius: 0 5px 5px 0;
+            transition: background 0.3s;
+        }
+        .newsletter-form button:hover {
+            background: #d4a017;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <img src="{% static 'image/logo2.jpg' %}" alt="Light College Logo"> Light College Katikamu
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li class="nav-item"><a class="nav-link" href="">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'about'%}">About</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'academics'%}">Academics</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'life'%}">Student Life</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'contacts'%}">Contact</a></li>
+                    <li class="nav-item"><a class="nav-link btn-fees" href="fees">Fees Structure</a></li>
+                    <li class="nav-item"><a class="nav-link btn-register" href="{% url 'admissions:application_create' %}">Register Now</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section" id="home">
+        <div id="particles-js"></div>
+        <div class="hero-slide active">
+            <img src="{% static 'image/alevel2.jpg' %}" alt="Campus Life">
+            <div class="gradient-overlay"></div>
+            <div class="hero-content">
+                <h1 data-aos="fade-up">Welcome to Light College Katikamu</h1>
+                <p data-aos="fade-up" data-aos-delay="200">Shaping Leaders with Faith and Knowledge Since 1948</p>
+                <a href="#admissions-form" class="btn btn-register btn-lg" data-aos="fade-up" data-aos-delay="400">Register Now</a>
+                <a href="#about" class="btn btn-outline-light btn-lg" data-aos="fade-up" data-aos-delay="600">Learn More</a>
+            </div>
+        </div>
+        <div class="hero-slide">
+            <div class="gradient-overlay"></div>
+            <div class="hero-content">
+                <h1 data-aos="fade-up">Excellence in Academics</h1>
+                <p data-aos="fade-up" data-aos-delay="200">O’ and A’ Level Programs for a Bright Future</p>
+                <a href="#academics" class="btn btn-register btn-lg" data-aos="fade-up" data-aos-delay="400">Explore Programs</a>
+            </div>
+        </div>
+        <div class="hero-slide">
+            <img src="{% static 'image/admin2.jpg' %}" alt="Spiritual Life">
+            <div class="gradient-overlay"></div>
+            <div class="hero-content">
+                <h1 data-aos="fade-up">Spiritual Nourishment</h1>
+                <p data-aos="fade-up" data-aos-delay="200">Grow in Faith Through Our Christian Values</p>
+                <a href="#student-life" class="btn btn-register btn-lg" data-aos="fade-up" data-aos-delay="400">Discover More</a>
+            </div>
+        </div>
+    </section>
+    <div class="wave-divider"></div>
+
+    <!-- Quick Facts -->
+    <section class="quick-facts section-padding" id="facts">
+        <div class="container">
+            <h2 class="text-center mb-5" data-aos="fade-up">Why Choose Light College?</h2>
+            <div class="row text-center">
+                <div class="col-md-3" data-aos="zoom-in">
+                    <div class="card">
+                        <div class="card-inner">
+                            <div class="card-front">
+                                <h3>1948</h3>
+                                <p>Founded</p>
+                            </div>
+                            <div class="card-back">
+                                <p>Established with a vision for academic and spiritual growth.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3" data-aos="zoom-in" data-aos-delay="100">
+                    <div class="card">
+                        <div class="card-inner">
+                            <div class="card-front">
+                                <h3>1000+</h3>
+                                <p>Students</p>
+                            </div>
+                            <div class="card-back">
+                                <p>A vibrant community of learners and leaders.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3" data-aos="zoom-in" data-aos-delay="200">
+                    <div class="card">
+                        <div class="card-inner">
+                            <div class="card-front">
+                                <h3>O’ & A’</h3>
+                                <p>Level Programs</p>
+                            </div>
+                            <div class="card-back">
+                                <p>Rigorous curricula for academic excellence.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3" data-aos="zoom-in" data-aos-delay="300">
+                    <div class="card">
+                        <div class="card-inner">
+                            <div class="card-front">
+                                <h3>Christian</h3>
+                                <p>Values</p>
+                            </div>
+                            <div class="card-back">
+                                <p>Nurturing faith and discipline in every student.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Welcome Timeline -->
+    <section class="welcome-timeline section-padding" id="about">
+        <div class="container">
+            <h2 class="text-center mb-5" data-aos="fade-up">Our Journey</h2>
+            <div class="timeline">
+                <div class="timeline-item left" data-aos="fade-right">
+                    <div class="dot"></div>
+                    <div class="content">
+                        <h3>1948</h3>
+                        <p>Founded as a Christian secondary school in Katikamu.</p>
+                    </div>
+                </div>
+                <div class="timeline-item right" data-aos="fade-left">
+                    <div class="dot"></div>
+                    <div class="content">
+                        <h3>1980</h3>
+                        <p>Expanded to include A’ Level programs.</p>
+                    </div>
+                </div>
+                <div class="timeline-item left" data-aos="fade-right">
+                    <div class="dot"></div>
+                    <div class="content">
+                        <h3>2000</h3>
+                        <p>Modernized facilities for boarding and academics.</p>
+                    </div>
+                </div>
+                <div class="timeline-item right" data-aos="fade-left">
+                    <div class="dot"></div>
+                    <div class="content">
+                        <h3>2025</h3>
+                        <p>Continuing to shape leaders with faith and knowledge.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <div class="wave-divider"></div>
+
+    <!-- Testimonials -->
+    <section class="testimonials section-padding" id="testimonials">
+        <div class="container">
+            <h2 class="text-center mb-5" data-aos="fade-up">What Our Community Says</h2>
+            <div class="testimonial-slider">
+                <div class="testimonial-avatar" data-quote="parent">
+                    <img src="{% static 'image/king.jpg' %}" alt="Parent Testimonial">
+                </div>
+                <div class="testimonial-avatar" data-quote="alumnus">
+                    <img src="{% static 'image/group2.jpg' %}" alt="Alumnus Testimonial">
+                </div>
+                <div class="testimonial-avatar" data-quote="student">
+                    <img src="{% static 'image/acad.jpg' %}" alt="Student Testimonial">
+                </div>
+                <div class="testimonial-content" id="parent">
+                    <p class="lead">"Light College transformed my child’s life with its focus on academics and faith."</p>
+                    <p><strong>- Parent, 2024</strong></p>
+                </div>
+                <div class="testimonial-content" id="alumnus">
+                    <p class="lead">"The teachers here are dedicated and inspiring. I’m proud to be an alumnus."</p>
+                    <p><strong>- Alumnus, Class of 2020</strong></p>
+                </div>
+                <div class="testimonial-content" id="student">
+                    <p class="lead">"I love the spiritual programs that help me grow closer to God."</p>
+                    <p><strong>- Student, S.4</strong></p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- News & Events -->
+    <section class="news-events section-padding" id="news">
+        <div class="container">
+            <h2 class="text-center mb-5" data-aos="fade-up">Latest News & Events</h2>
+            <div class="masonry-grid">
+                <div class="news-card" data-aos="zoom-in">
+                    <img src="{% static 'image/pic2.jpg' %}" alt="Admissions Open">
+                    <div class="card-body">
+                        <h5 class="card-title">2025 Admissions Now Open</h5>
+                        <p class="card-text">Join our vibrant community! Apply for O’ and A’ Level programs today.</p>
+                        <a href="#admissions" class="btn btn-primary">Read More</a>
+                    </div>
+                </div>
+                <div class="news-card" data-aos="zoom-in" data-aos-delay="100">
+                    <img src="{% static 'image/science-fair.jpg' %}" alt="Science Fair">
+                    <div class="card-body">
+                        <h5 class="card-title">Science Fair 2025</h5>
+                        <p class="card-text">Our students showcased innovative projects at the annual science fair.</p>
+                        <a href="#news" class="btn btn-primary">Read More</a>
+                    </div>
+                </div>
+                <div class="news-card" data-aos="zoom-in" data-aos-delay="200">
+                    <img src="{% static 'image/lib.jpg' %}" alt="Spiritual Retreat">
+                    <div class="card-body">
+                        <h5 class="card-title">Spiritual Retreat</h5>
+                        <p class="card-text">Join us for a weekend of prayer and reflection this April.</p>
+                        <a href="#events" class="btn btn-primary">Read More</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <div class="wave-divider"></div>
+
+    <!-- Footer -->
+    <footer id="contact">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4" data-aos="fade-up">
+                    <h5>About Light College</h5>
+                    <p>A Christian secondary school offering O’ and A’ Level programs since 1948.</p>
+                </div>
+                <div class="col-md-4" data-aos="fade-up" data-aos-delay="100">
+                    <h5>Quick Links</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="#admissions">Admissions</a></li>
+                        <li><a href="#academics">Academics</a></li>
+                        <li><a href="#student-life">Student Life</a></li>
+                        <li><a href="#contact">Contact</a></li>
+                        <li><a href="#fees-structure" class="btn-fees d-inline-block mt-2">Fees Structure</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4" data-aos="fade-up" data-aos-delay="200">
+                    <h5>Contact Us</h5>
+                    <p>P.O. Box 123, Katikamu, Uganda<br>Email: info@licoka.ac.ug<br>Phone: +256 123 456 789</p>
+                    <div class="social-icons">
+                        <a href="#"><img src="{% static 'image/facebook.png' %}" alt="Facebook" width="30"></a>
+                        <a href="#"><img src="{% static 'image/whatsapp.png' %}" alt="WhatsApp" width="30"></a>
+                    </div>
+                    <div class="admin-links mt-3">
+                        <a href="#admin-login">Admin Login</a> | <a class="nav-link btn-register" href="{% url 'school_management:login' %}">Login</a>
+                    </div>
+                    <h5 class="mt-4">Newsletter</h5>
+                    <form class="newsletter-form">
+                        <input type="email" placeholder="Your Email" required>
+                        <button type="submit">Subscribe</button>
+                    </form>
+                </div>
+            </div>
+            <div class="text-center mt-4">
+                <p>© 2025 Light College Katikamu. All Rights Reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Particles.js -->
+    <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+    <!-- AOS JS -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JavaScript -->
+    <script>
+        // Initialize AOS
+        AOS.init();
+
+        // Navbar Scroll Effect
+        window.addEventListener('scroll', () => {
+            const navbar = document.querySelector('.navbar');
+            navbar.classList.toggle('scrolled', window.scrollY > 50);
+        });
+
+        // Sparkle Effect for Navbar Links
+        const navLinks = document.querySelectorAll('.navbar-nav .nav-link:not(.btn-register):not(.btn-fees)');
+        const canvas = document.createElement('canvas');
+        canvas.className = 'sparkle-canvas';
+        document.body.appendChild(canvas);
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        let particlesArray = [];
+
+        class Particle {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                this.size = Math.random() * 5 + 2;
+                this.speedX = Math.random() * 3 - 1.5;
+                this.speedY = Math.random() * 3 - 1.5;
+                this.color = `hsl(${Math.random() * 60 + 40}, 100%, 70%)`;
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                if (this.size > 0.2) this.size -= 0.1;
+            }
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function handleParticles() {
+            for (let i = 0; i < particlesArray.length; i++) {
+                particlesArray[i].update();
+                particlesArray[i].draw();
+                if (particlesArray[i].size <= 0.2) {
+                    particlesArray.splice(i, 1);
+                    i--;
+                }
+            }
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            handleParticles();
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+        navLinks.forEach(link => {
+            link.addEventListener('mousemove', (e) => {
+                const rect = link.getBoundingClientRect();
+                const x = e.clientX; // Use absolute page coordinates
+                const y = e.clientY;
+                for (let i = 0; i < 5; i++) {
+                    particlesArray.push(new Particle(x, y));
+                }
+            });
+            link.addEventListener('mouseleave', () => {
+                // Clear particles on mouse leave to prevent lingering
+                particlesArray = [];
+            });
+        });
+
+        // Resize Canvas
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        // Hero Slide Animation
+        const slides = document.querySelectorAll('.hero-slide');
+        let currentSlide = 0;
+        function showSlide(index) {
+            slides.forEach((slide, i) => {
+                slide.classList.toggle('active', i === index);
+            });
+        }
+        setInterval(() => {
+            currentSlide = (currentSlide + 1) % slides.length;
+            showSlide(currentSlide);
+        }, 5000);
+
+        // Particles.js
+        particlesJS('particles-js', {
+            particles: {
+                number: { value: 80, density: { enable: true, value_area: 800 } },
+                color: { value: '#ffd700' },
+                shape: { type: 'circle' },
+                opacity: { value: 0.5, random: false },
+                size: { value: 3, random: true },
+                line_linked: { enable: true, distance: 150, color: '#ffd700', opacity: 0.4, width: 1 },
+                move: { enable: true, speed: 6, direction: 'none', random: false, straight: false, out_mode: 'out', bounce: false }
+            },
+            interactivity: {
+                detect_on: 'canvas',
+                events: { onhover: { enable: true, mode: 'repulse' }, onclick: { enable: true, mode: 'push' }, resize: true },
+                modes: { repulse: { distance: 100, duration: 0.4 }, push: { particles_nb: 4 } }
+            },
+            retina_detect: true
+        });
+
+        // Testimonial Slider
+        const avatars = document.querySelectorAll('.testimonial-avatar');
+        const contents = document.querySelectorAll('.testimonial-content');
+        let currentAvatar = 0;
+        function showTestimonial(index) {
+            avatars.forEach((avatar, i) => {
+                avatar.classList.toggle('active', i === index);
+                avatar.style.transform = `rotate(${(i - index) * 120}deg) translateX(150px)`;
+            });
+            contents.forEach(content => content.classList.remove('active'));
+            document.getElementById(avatars[index].dataset.quote).classList.add('active');
+        }
+        avatars.forEach((avatar, i) => {
+            avatar.addEventListener('click', () => {
+                currentAvatar = i;
+                showTestimonial(currentAvatar);
+            });
+        });
+        setInterval(() => {
+            currentAvatar = (currentAvatar + 1) % avatars.length;
+            showTestimonial(currentAvatar);
+        }, 5000);
+        showTestimonial(currentAvatar);
+    </script>
+</body>
+</html>

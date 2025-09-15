@@ -1,0 +1,87 @@
+{% extends 'recs/base.html'%}
+{% load static %}
+{% block content %}
+
+<section class="content">
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        .prof-container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding-top: 50px;
+        }
+        .prof-card {
+            background-color: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            text-align: center;
+        }
+        .prof-image {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-bottom: 20px;
+        }
+        .prof-info {
+            text-align: left;
+        }
+        .prof-info h3 {
+            margin-bottom: 10px;
+        }
+        .profinfo p {
+            margin-bottom: 5px;
+            font-size: 16px;
+        }
+    </style>
+
+    <div class="container prof-container">
+        <div class="prof-card">
+            <img src="{{ profile.image.url }}" alt="Profile Image" class="prof-image">
+            <div class="prof-info">
+                <h3>{{ profile.full_names }}</h3>
+                <p><strong>Category:</strong> {{ profile.category }}</p>
+                <p><strong>Address:</strong> {{ profile.address }}</p>
+                <p><strong>WhatsApp No:</strong> {{ profile.WhatsApp_No }}</p>
+            </div>
+        </div>
+    </div>
+
+
+
+</section>
+
+{% endblock content %}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile Page</title>
+
+</head>
+<body>
+
+</body>
+</html>

@@ -1,0 +1,570 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Light College Katikamu - Academics</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+    <!-- AOS CSS -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <style>
+        body {
+            font-family: 'Open Sans', sans-serif;
+            color: #e0e0e0;
+            background: #1a1a1a;
+            overflow-x: hidden;
+            margin: 0;
+            padding: 0;
+            height: 100%;
+        }
+        h1, h2, h3 {
+            font-family: 'Montserrat', sans-serif;
+        }
+        /* Custom Cursor */
+        body {
+            cursor: url('{% static "image/cursor.png" %}'), auto;
+        }
+        a:hover {
+            cursor: url('{% static "image/cursor-hover.png" %}'), pointer;
+        }
+        /* Glassmorphism Navbar */
+        .navbar {
+            background: rgba(0, 74, 173, 0.2);
+            backdrop-filter: blur(10px);
+            padding: 15px 0;
+            transition: background 0.3s;
+            position: fixed;
+            width: 100%;
+            z-index: 1000;
+        }
+        .navbar.scrolled {
+            background: rgba(0, 74, 173, 0.9);
+        }
+        .navbar-brand img {
+            height: 50px;
+            transition: transform 0.3s;
+        }
+        .navbar-brand img:hover {
+            transform: scale(1.1);
+        }
+        .navbar-nav .nav-link {
+            color: #e0e0e0 !important;
+            font-weight: 600;
+            padding: 10px 20px;
+            position: relative;
+            transition: transform 0.3s, text-shadow 0.3s;
+        }
+        .navbar-nav .nav-link:hover {
+            transform: scale(1.1);
+            text-shadow: 0 0 10px #ffd700;
+        }
+        .navbar-nav .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(to right, #ffd700, #d4a017);
+            transition: width 0.3s ease;
+        }
+        .navbar-nav .nav-link:hover::after {
+            width: 100%;
+        }
+        /* Sparkle Effect Canvas */
+        .sparkle-canvas {
+            position: absolute;
+            pointer-events: none;
+            z-index: 1001;
+        }
+        /* Buttons */
+        .btn-register {
+            background: #ffd700;
+            color: #004aad;
+            font-weight: bold;
+            padding: 10px 20px;
+            border-radius: 25px;
+            animation: pulse 2s infinite;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .btn-register:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 15px #ffd700;
+            color: #004aad;
+        }
+        .btn-explore {
+            background: linear-gradient(135deg, #007b7b, #003087);
+            color: #e0e0e0;
+            font-weight: bold;
+            padding: 10px 20px;
+            border-radius: 25px;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .btn-explore:hover {
+            transform: scale(1.1) rotate(2deg);
+            box-shadow: 0 0 15px #007b7b;
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 215, 0, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(255, 215, 0, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 215, 0, 0); }
+        }
+        /* Hero Section */
+        .academics-hero {
+            position: relative;
+            height: 80vh;
+            overflow: hidden;
+            background: url('{% static "image/academics-hero.jpg" %}') no-repeat center center/cover;
+        }
+        .academics-hero .gradient-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(to bottom, rgba(0, 0, 0, 0.7), rgba(0, 74, 173, 0.5));
+            z-index: 1;
+        }
+        .academics-hero-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            z-index: 2;
+            color: #e0e0e0;
+        }
+        .academics-hero-content h1 {
+            font-size: 3.5rem;
+            color: #ffd700;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+        .academics-hero-content p {
+            font-size: 1.3rem;
+            max-width: 600px;
+            margin: 20px auto;
+        }
+        #particles-js {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+        /* Wave Divider */
+        .wave-divider {
+            position: relative;
+            height: 100px;
+            background: url('data:image/svg+xml;utf8,<svg viewBox="0 0 1200 120" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><path d="M0,0V46.29c47.79,22.2,103.59,32.17,158,28,70.36-5.37,136.33-33.31,206.8-37.5C438.64,32.43,512.34彼此,53.67,583,72.05c69.27,18,138.3,24.88,209.4,13.08,36.15-6,69.85-17.84,104.45-29.34C989.49,25,1113.64,31.08,1200,36.86V0Z" fill="%231a1a1a"/></svg>') no-repeat center bottom;
+            background-size: 100% 100%;
+        }
+        /* Programs Section */
+        .programs-section {
+            padding: 60px 0;
+            background: #2c2c2c;
+        }
+        .program-card {
+            background: linear-gradient(135deg, #003087, #007b7b);
+            color: #e0e0e0;
+            border: none;
+            border-radius: 15px;
+            padding: 20px;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .program-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5);
+        }
+        .program-card ul {
+            list-style: none;
+            padding: 0;
+        }
+        .program-card li {
+            margin: 10px 0;
+            position: relative;
+            padding-left: 20px;
+        }
+        .program-card li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: #ffd700;
+        }
+        /* Facilities Section */
+        .facilities-section {
+            padding: 60px 0;
+            background: linear-gradient(135deg, #003087, #007b7b);
+        }
+        .facility-card {
+            background: #2c2c2c;
+            border-radius: 15px;
+            overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .facility-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5);
+        }
+        .facility-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+        .facility-card .card-body {
+            padding: 20px;
+            text-align: center;
+        }
+        /* Teaching Approach */
+        .teaching-section {
+            padding: 60px 0;
+            background: #1a1a1a;
+        }
+        .teaching-content {
+            background: rgba(255, 215, 0, 0.1);
+            border: 2px solid #ffd700;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .teaching-content:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+        }
+        /* Footer */
+        footer {
+            background: #004aad;
+            color: #e0e0e0;
+            padding: 60px 0;
+        }
+        .social-icons a, .admin-links a {
+            margin: 0 10px;
+            transition: transform 0.3s, color 0.3s;
+        }
+        .social-icons a:hover {
+            transform: scale(1.2);
+        }
+        .admin-links a {
+            color: #b0b0b0;
+            font-size: 0.9rem;
+        }
+        .admin-links a:hover {
+            color: #ffd700;
+            text-decoration: underline;
+        }
+        .newsletter-form input {
+            padding: 10px;
+            border: none;
+            border-radius: 5px 0 0 5px;
+            background: #3a3a3a;
+            color: #e0e0e0;
+        }
+        .newsletter-form button {
+            padding: 10px 20px;
+            border: none;
+            background: #ffd700;
+            color: #004aad;
+            border-radius: 0 5px 5px 0;
+            transition: background 0.3s;
+        }
+        .newsletter-form button:hover {
+            background: #d4a017;
+        }
+        /* Responsive Adjustments */
+        @media (max-width: 768px) {
+            .academics-hero-content h1 {
+                font-size: 2.5rem;
+            }
+            .academics-hero-content p {
+                font-size: 1rem;
+            }
+            .facility-card img {
+                height: 150px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <img src="{% static 'image/logo2.jpg' %}" alt="Light College Logo"> Light College Katikamu
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li class="nav-item"><a class="nav-link" href="{% url 'index' %}">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'about' %}">About</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="{% url 'academics' %}">Academics</a></li>
+                   
+                    <li class="nav-item"><a class="nav-link" href="#student-life">Student Life</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
+                    <li class="nav-item"><a class="nav-link btn-fees" href="#fees-structure">Fees Structure</a></li>
+                    <li class="nav-item"><a class="nav-link btn-register" href="#admissions-form">Register Now</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="academics-hero" id="academics-hero">
+        <div id="particles-js"></div>
+        <div class="gradient-overlay"></div>
+        <div class="academics-hero-content" data-aos="fade-up">
+            <h1>Excellence in Academics</h1>
+            <p>Discover our rigorous O' and A' Level programs designed to foster intellectual growth and academic success.</p>
+            <a href="#programs" class="btn btn-register btn-lg" data-aos="fade-up" data-aos-delay="200">Explore Programs</a>
+            <a href="#facilities" class="btn btn-explore btn-lg" data-aos="fade-up" data-aos-delay="400">Our Facilities</a>
+        </div>
+    </section>
+    <div class="wave-divider"></div>
+
+    <!-- Programs Section -->
+    <section class="programs-section" id="programs">
+        <div class="container">
+            <h2 class="text-center mb-5" data-aos="fade-up">Our Academic Programs</h2>
+            <div class="row">
+                <div class="col-md-6" data-aos="fade-right">
+                    <div class="program-card">
+                        <h3>O' Level Program</h3>
+                        <p>The Ordinary Level program provides a strong foundation for students in Senior 1 to Senior 4, preparing them for higher education.</p>
+                        <ul>
+                            <li>English Language</li>
+                            <li>Mathematics</li>
+                            <li>Physics</li>
+                            <li>Chemistry</li>
+                            <li>Biology</li>
+                            <li>Geography</li>
+                            <li>History</li>
+                            <li>Commerce</li>
+                            <li>Christian Religious Education</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-md-6" data-aos="fade-left">
+                    <div class="program-card">
+                        <h3>A' Level Program</h3>
+                        <p>The Advanced Level program offers specialized subject combinations for Senior 5 and Senior 6, tailored to students' career aspirations.</p>
+                        <ul>
+                            <li>Science Combinations (e.g., PCM, PCB)</li>
+                            <li>Arts Combinations (e.g., HEG, LEG)</li>
+                            <li>General Paper</li>
+                            <li>Subsidiary Mathematics</li>
+                            <li>Computer Studies</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Facilities Section -->
+    <section class="facilities-section" id="facilities">
+        <div class="container">
+            <h2 class="text-center mb-5" data-aos="fade-up">State-of-the-Art Facilities</h2>
+            <div class="row">
+                <div class="col-md-4" data-aos="zoom-in">
+                    <div class="facility-card">
+                        <img src="{% static 'image/lib.jpg' %}" alt="Library">
+                        <div class="card-body">
+                            <h5>Modern Library</h5>
+                            <p>A well-stocked library with a vast collection of books, journals, and digital resources to support research and learning.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4" data-aos="zoom-in" data-aos-delay="100">
+                    <div class="facility-card">
+                        <img src="{% static 'image/lib.jpg' %}" alt="Science Laboratories">
+                        <div class="card-body">
+                            <h5>Science Laboratories</h5>
+                            <p>Equipped with modern tools for practical experiments in Physics, Chemistry, and Biology.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4" data-aos="zoom-in" data-aos-delay="200">
+                    <div class="facility-card">
+                        <img src="{% static 'image/lib.jpg' %}" alt="Computer Lab">
+                        <div class="card-body">
+                            <h5>Computer Laboratory</h5>
+                            <p>High-speed internet and modern computers to enhance ICT skills and digital literacy.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Teaching Approach Section -->
+    <section class="teaching-section" id="teaching">
+        <div class="container">
+            <h2 class="text-center mb-5" data-aos="fade-up">Our Teaching Approach</h2>
+            <div class="teaching-content" data-aos="zoom-in">
+                <h3>Holistic Education</h3>
+                <p>Our teaching methodology combines academic rigor with character development, rooted in Christian values. We emphasize:</p>
+                <ul class="list-unstyled">
+                    <li>Interactive and student-centered learning</li>
+                    <li>Practical and hands-on experiences</li>
+                    <li>Continuous assessment and feedback</li>
+                    <li>Mentorship and career guidance</li>
+                </ul>
+                <p>Our dedicated teachers foster critical thinking, creativity, and discipline, preparing students for global challenges.</p>
+            </div>
+        </div>
+    </section>
+    <div class="wave-divider"></div>
+
+    <!-- Footer -->
+    <footer id="contact">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4" data-aos="fade-up">
+                    <h5>About Light College</h5>
+                    <p>A Christian secondary school offering O’ and A’ Level programs since 1948.</p>
+                </div>
+                <div class="col-md-4" data-aos="fade-up" data-aos-delay="100">
+                    <h5>Quick Links</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="#admissions">Admissions</a></li>
+                        <li><a href="#academics">Academics</a></li>
+                        <li><a href="#student-life">Student Life</a></li>
+                        <li><a href="#contact">Contact</a></li>
+                        <li><a href="#fees-structure" class="btn-fees d-inline-block mt-2">Fees Structure</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4" data-aos="fade-up" data-aos-delay="200">
+                    <h5>Contact Us</h5>
+                    <p>P.O. Box 123, Katikamu, Uganda<br>Email: info@licoka.ac.ug<br>Phone: +256 123 456 789</p>
+                    <div class="social-icons">
+                        <a href="#"><img src="{% static 'image/facebook.png' %}" alt="Facebook" width="30"></a>
+                        <a href="#"><img src="{% static 'image/whatsapp.png' %}" alt="WhatsApp" width="30"></a>
+                    </div>
+                    <div class="admin-links mt-3">
+                        <a href="#admin-login">Admin Login</a> | <a href="#admin-signup">Admin Signup</a>
+                    </div>
+                    <h5 class="mt-4">Newsletter</h5>
+                    <form class="newsletter-form">
+                        <input type="email" placeholder="Your Email" required>
+                        <button type="submit">Subscribe</button>
+                    </form>
+                </div>
+            </div>
+            <div class="text-center mt-4">
+                <p>© 2025 Light College Katikamu. All Rights Reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Particles.js -->
+    <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+    <!-- AOS JS -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JavaScript -->
+    <script>
+        // Initialize AOS
+        AOS.init();
+
+        // Navbar Scroll Effect
+        window.addEventListener('scroll', () => {
+            const navbar = document.querySelector('.navbar');
+            navbar.classList.toggle('scrolled', window.scrollY > 50);
+        });
+
+        // Sparkle Effect for Navbar Links
+        const navLinks = document.querySelectorAll('.navbar-nav .nav-link:not(.btn-register):not(.btn-fees)');
+        const canvas = document.createElement('canvas');
+        canvas.className = 'sparkle-canvas';
+        document.body.appendChild(canvas);
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        let particlesArray = [];
+
+        class Particle {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                this.size = Math.random() * 5 + 2;
+                this.speedX = Math.random() * 3 - 1.5;
+                this.speedY = Math.random() * 3 - 1.5;
+                this.color = `hsl(${Math.random() * 60 + 40}, 100%, 70%)`;
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                if (this.size > 0.2) this.size -= 0.1;
+            }
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function handleParticles() {
+            for (let i = 0; i < particlesArray.length; i++) {
+                particlesArray[i].update();
+                particlesArray[i].draw();
+                if (particlesArray[i].size <= 0.2) {
+                    particlesArray.splice(i, 1);
+                    i--;
+                }
+            }
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            handleParticles();
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+        navLinks.forEach(link => {
+            link.addEventListener('mousemove', (e) => {
+                const x = e.clientX;
+                const y = e.clientY;
+                for (let i = 0; i < 5; i++) {
+                    particlesArray.push(new Particle(x, y));
+                }
+            });
+            link.addEventListener('mouseleave', () => {
+                particlesArray = [];
+            });
+        });
+
+        // Resize Canvas
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        // Particles.js
+        particlesJS('particles-js', {
+            particles: {
+                number: { value: 80, density: { enable: true, value_area: 800 } },
+                color: { value: '#ffd700' },
+                shape: { type: 'circle' },
+                opacity: { value: 0.5, random: false },
+                size: { value: 3, random: true },
+                line_linked: { enable: true, distance: 150, color: '#ffd700', opacity: 0.4, width: 1 },
+                move: { enable: true, speed: 6, direction: 'none', random: false, straight: false, out_mode: 'out', bounce: false }
+            },
+            interactivity: {
+                detect_on: 'canvas',
+                events: { onhover: { enable: true, mode: 'repulse' }, onclick: { enable: true, mode: 'push' }, resize: true },
+                modes: { repulse: { distance: 100, duration: 0.4 }, push: { particles_nb: 4 } }
+            },
+            retina_detect: true
+        });
+    </script>
+</body>
+</html>

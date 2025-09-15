@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block title %}Boarding Approvals{% endblock %}
+
+{% block content %}
+  <h1>Boarding Approvals</h1>
+  {% with perms=user.get_all_permissions %}
+    {% if 'boarding.view_boardingapproval' in perms %}
+      {% if approvals %}
+        <table class="table table-striped table-responsive">
+          <thead>
+            <tr>
+              <th>Student</th>
+              <th>Status</th>
+              <th>Approval Date</th>
+              <th>Approved By</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for approval in approvals %}
+              <tr>
+                <td>{{ approval.student }}</td>
+                <td>
+                  {% if approval.approved %}
+                    <span class="badge badge-success">Approved</span>
+                  {% else %}
+                    <span class="badge badge-warning">Pending</span>
+                  {% endif %}
+                </td>
+                <td>{{ approval.approval_date|default:"N/A" }}</td>
+                <td>{{ approval.approved_by|default:"N/A" }}</td>
+                <td>
+                  {% if not approval.approved and 'boarding.change_boardingapproval' in perms %}
+                    <a href="{% url 'boarding:approve_boarding' approval.student.id %}" class="btn btn-success btn-sm">Approve/Reject</a>
+                  {% endif %}
+                </td>
+              </tr>
+              {% empty %}
+                <tr><td colspan="5">No boarding approvals found.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        {% else %}
+          <p>No boarding approvals found.</p>
+        {% endif %}
+      {% else %}
+        <div class="alert alert-danger">You do not have permission to view boarding approvals.</div>
+      {% endif %}
+    {% endwith %}
+{% endblock %}

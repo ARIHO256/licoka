@@ -1,0 +1,201 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Delete Class{% endblock %}
+
+{% block content %}
+<div class="application-wrapper">
+  <div class="container">
+    <div class="card main-card shadow-lg border-0">
+      <div class="card-header bg-primary text-white text-center py-4">
+        <h1 class="fw-bold mb-0">Delete Class</h1>
+        <p class="lead mb-0">Confirm deletion of {{ class_obj }}</p>
+      </div>
+      <div class="card-body p-4 p-lg-5">
+        {% with perms=user.get_all_permissions %}
+          {% if 'registration.delete_class' in perms %}
+            <div class="alert alert-warning" role="alert">
+              <i class="bi bi-exclamation-triangle-fill me-2"></i>
+              Are you sure you want to delete <strong>{{ class_obj }}</strong>? This action cannot be undone.
+            </div>
+            <form method="post">
+              {% csrf_token %}
+              <div class="d-flex justify-content-end">
+                <button type="submit" class="btn btn-danger me-2">Confirm Delete</button>
+                <a href="{% url 'registration:class_list' %}" class="btn btn-outline-secondary">Cancel</a>
+              </div>
+            </form>
+          {% else %}
+            <div class="alert alert-danger">You do not have permission to delete classes.</div>
+          {% endif %}
+        {% endwith %}
+      </div>
+      <div class="card-footer text-center py-3 text-muted">
+        <small>Ensure you want to proceed with deletion</small>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary-color: #3b82f6;
+      --primary-hover: #2563eb;
+      --secondary-color: #94a3b8;
+      --success-color: #10b981;
+      --danger-color: #ef4444;
+      --warning-color: #f59e0b;
+      --background-color: #1e293b;
+      --card-background: #2d3748;
+      --text-color: #e2e8f0;
+      --muted-text: #94a3b8;
+      --input-background: #374151;
+      --input-border: #4b5563;
+      --border-radius: 0.5rem;
+      --transition: all 0.3s ease;
+    }
+
+    html, body {
+      height: 100%;
+      margin: 0;
+      font-family: 'Inter', sans-serif;
+      background-color: var(--background-color);
+      color: var(--text-color);
+    }
+
+    .application-wrapper {
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .container {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .main-card {
+      border-radius: var(--border-radius);
+      background-color: var(--card-background);
+      color: var(--text-color);
+      height: 100%;
+      width: 100%;
+      max-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .card-header {
+      background: linear-gradient(135deg, var(--primary-color), var(--primary-hover));
+      border: none;
+      flex-shrink: 0;
+      padding: 1.5rem;
+    }
+
+    .card-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-footer {
+      background-color: var(--card-background);
+      border-top: 1px solid var(--input-border);
+      flex-shrink: 0;
+      padding: 0.75rem;
+    }
+
+    h1, h4, h5 {
+      font-family: 'Poppins', sans-serif;
+      color: var(--text-color);
+    }
+
+    .btn {
+      border-radius: var(--border-radius);
+      font-weight: 500;
+      transition: var(--transition);
+    }
+
+    .btn-primary {
+      background-color: var(--primary-color);
+      border-color: var(--primary-color);
+      color: white;
+    }
+
+    .btn-primary:hover,
+    .btn-primary:focus {
+      background-color: var(--primary-hover);
+      border-color: var(--primary-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+    }
+
+    .btn-outline-secondary {
+      color: var(--secondary-color);
+      border-color: var(--secondary-color);
+      background-color: transparent;
+    }
+
+    .btn-outline-secondary:hover,
+    .btn-outline-secondary:focus {
+      background-color: var(--secondary-color);
+      color: var(--card-background);
+      transform: translateY(-2px);
+    }
+
+    .btn-danger {
+      background-color: var(--danger-color);
+      border-color: var(--danger-color);
+      color: white;
+    }
+
+    .btn-danger:hover,
+    .btn-danger:focus {
+      background-color: #dc2626;
+      border-color: #dc2626;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+    }
+
+    .alert-warning {
+      background-color: #78350f;
+      border-color: #92400e;
+      color: #fed7aa;
+    }
+
+    .alert-danger {
+      background-color: #7f1d1d;
+      border-color: #991b1b;
+      color: #f87171;
+    }
+
+    .btn-close {
+      filter: invert(1) grayscale(100%) brightness(200%);
+    }
+
+    .text-muted {
+      color: var(--muted-text) !important;
+    }
+
+    @media (max-width: 768px) {
+      .card-body {
+        padding: 1rem !important;
+      }
+    }
+  </style>
+{% endblock %}

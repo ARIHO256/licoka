@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block title %}Student Accounts{% endblock %}
+
+{% block content %}
+    <h1>Student Accounts</h1>
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Student</th>
+                <th>Fee</th>
+                <th>Amount Paid</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for account in accounts %}
+                <tr>
+                    <td>{{ account.student }}</td>
+                    <td>{{ account.fee.name }}</td>
+                    <td>UGX {{ account.amount_paid }}</td>
+                    <td>{{ account.cleared|yesno:"Cleared,Pending" }}</td>
+                    <td>
+                        <a href="{% url 'financials:account_update' account.pk %}" class="btn btn-warning btn-sm">Update</a>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="5">No accounts found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <a href="{% url 'financials:account_create' %}" class="btn btn-primary">Add Payment</a>
+    <a href="{% url 'financials:fee_create' %}" class="btn btn-primary">Add Fee Structure</a>
+{% endblock %}

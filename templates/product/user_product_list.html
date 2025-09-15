@@ -1,0 +1,182 @@
+{% extends 'recs/base.html'%}
+{% load static %}
+{% block page_title %}{{page_title}}{% endblock page_title %}
+{% block content %}
+<style>
+    .search-form {
+    float: right;
+    margin-right: 20px; /* Adjust the margin as needed */
+    display: flex;
+    align-items: center;
+}
+
+.search-form input[type="text"] {
+    padding: 5px;
+    margin-right: 10px; /* Space between input and button */
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+
+.search-form button {
+    padding: 5px 10px;
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.search-form button:hover {
+    background-color: #0056b3;
+}
+</style>
+
+<section class="content">
+
+    <div class="content-header">
+        <div class="container-fluid">
+            <div class="row mb-2">
+                <div class="col-3">
+                    <ol class="breadcrumb float-sm-left">
+                        <li class="breadcrumb-item"><a href="{% url 'admin_dashboard'%}">Home</a> / View Items</li>
+                        <li class="breadcrumb-item active">{{ page_title }}</li>
+                    </ol>
+                </div><!-- /.col -->
+                <div class="col-sm float-sm-left">
+                    <form method="get" action="{% url 'product_list' %}" class="search-form">
+                        <input type="text" name="search" placeholder="Search for products..." value="{{ request.GET.search }}">
+                        <button type="submit">Search</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    
+    <div class="container-fluid">
+        <table id="myTable">
+            <thead id="thead">
+            <tr>
+                <th>Code</th>
+                <th>Item</th>
+                <th>Category</th>
+                <th>Units</th>
+                {% comment %} <th>TT.Qty</th> {% endcomment %}
+                <th>Curr.Qty</th>
+                {% comment %} <th>Sold.Qty</th> {% endcomment %}
+                <th>Unit C/P</th>
+                {% comment %} <th>TT C/P</th> {% endcomment %}
+                {% comment %} <th>Curr. C/P</th> {% endcomment %}
+                {% comment %} <th>Added by</th> {% endcomment %}
+                <th>Date Added</th>
+            </tr>
+            </thead>
+            {% for product in products %}
+            <tbody id="tbody">
+            <tr class="product-row">
+                <td>{{ product.itemCode }}</td>
+                <td>{{ product.name }}</td>
+                <td>{{ product.category }}</td>
+                <td>{{ product.units }}</td>
+                {% comment %} <td>{{ product.tt_qty }}</td> {% endcomment %}
+                <td>{{ product.quantity }}</td>
+                {% comment %} <td>{{ product.sold_qty }}</td> {% endcomment %}
+                <td>{{ product.formatted_cost_price }}</td>
+                {% comment %} <td>{{ product.tt_cp }}</td> {% endcomment %}
+                {% comment %} <td>{{ product.Curr_cp }}</td> {% endcomment %}
+                {% comment %} <td>{{ product.added_by }}</td> {% endcomment %}
+                <td>{{ product.date_added }}</td>
+            </tr>
+            </tbody>
+            {% endfor %}
+        </table>
+        <button class="btn btn-primary" id="previousButton">Previous</button>
+        <button class="btn btn-danger" id="nextButton">Next</button>
+    </div>
+    
+    <script>
+    // Get the table element
+    const table = document.getElementById('myTable');
+    const tableHeader = table.querySelector('thead');
+    const tableBody = table.querySelector('tbody');
+    
+    
+    // Set the fixed number of rows to display
+    const rowsPerPage = 15;
+    
+    // Get the total number of rows in the table
+    const totalRows = table.rows.length;
+    
+    // Initialize the current page
+    let currentPage = 0;
+    
+    // Function to show the next page
+    function nextPage() {
+      currentPage++;
+      showPage();
+    }
+    
+    // Function to show the previous page
+    function previousPage() {
+      currentPage--;
+      showPage();
+    }
+    
+    // Function to show the current page
+    function showPage() {
+      // Hide all rows
+      for (let i = 1; i < totalRows; i++) {
+        table.rows[i].style.display = 'none';
+      }
+    
+      // Show the rows for the current page
+      for (let i = currentPage * rowsPerPage; i < (currentPage + 1) * rowsPerPage && i < totalRows; i++) {
+        table.rows[i].style.display = '';
+      }
+        // Show the table header
+        tableHeader.style.display = '';
+    }
+    
+    // Add event listeners to the next and previous buttons
+    document.getElementById('nextButton').addEventListener('click', nextPage);
+    document.getElementById('previousButton').addEventListener('click', previousPage);
+    
+    // Show the first page
+    showPage();
+    </script>
+    
+    
+    
+    <style>
+        /* Add your CSS styles here */
+        table {
+            border-collapse: collapse;
+            width: 100%;
+        }
+        th, td {
+            border: 1px solid #dddddd;
+            text-align: left;
+            padding: 8px;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+        .hidden {
+            display: none;
+        }
+    </style>
+    
+    
+    </head>
+    <body>
+    </div>
+    
+    <!-- Bootstrap JS and jQuery (optional, for Bootstrap functionalities) -->
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+    </body>
+    </div><!-- /.container-fluid -->
+</section>
+{% endblock content %}

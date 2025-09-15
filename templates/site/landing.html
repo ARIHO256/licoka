@@ -1,0 +1,147 @@
+<!-- F:\lck_project\licoka\templates\myproduct\landing.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Light College Katikamu Management System</title>
+  <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+  {% load static %}
+  <style>
+    body, html {
+      height: 100%;
+      margin: 0;
+    }
+    .wrapper {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+    .hero-section {
+      background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('https://source.unsplash.com/1600x900/?school,classroom') no-repeat center center;
+      background-size: cover;
+      color: white;
+      padding: 100px 0;
+      flex-grow: 1;
+      display: flex;
+      align-items: center;
+    }
+    .features-section {
+      background-color: #f8f9fa;
+      padding: 80px 0;
+    }
+    .feature-item {
+      text-align: center;
+      margin-bottom: 40px;
+      padding: 20px;
+      transition: transform 0.3s ease-in-out;
+    }
+    .feature-item:hover {
+      transform: translateY(-10px);
+    }
+    .feature-item i {
+      font-size: 48px;
+      color: #007bff;
+      margin-bottom: 20px;
+    }
+    .footer-section {
+      background-color: #343a40;
+      color: #ffffff;
+      padding: 30px 0;
+    }
+    .footer-section .nav-link {
+      color: #ffffff;
+      transition: color 0.3s ease-in-out;
+    }
+    .footer-section .nav-link:hover {
+      color: #007bff;
+    }
+    @media (max-width: 768px) {
+      .hero-section {
+        padding: 50px 0;
+      }
+      .hero-section h1 {
+        font-size: 2.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <section class="hero-section text-center">
+      <div class="container">
+        <h1 class="display-3 mb-4"><strong>LIGHT COLLEGE KATIKAMU</strong></h1>
+        <p class="lead mb-5">Empowering Education through Efficient Management</p>
+        <a href="{% url 'school_management:login' %}" class="btn btn-lg btn-primary">Get Started</a>
+      </div>
+    </section>
+
+    <section class="features-section">
+      <div class="container">
+        <h2 class="text-center mb-5">Our Management Features</h2>
+        <div class="row">
+          <div class="col-md-3">
+            <div class="feature-item">
+              <i class="fas fa-user-graduate"></i>
+              <h3>Admissions</h3>
+              <p>Streamline student applications and enrollment processes.</p>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="feature-item">
+              <i class="fas fa-book-open"></i>
+              <h3>Assessments</h3>
+              <p>Manage exams, grades, and academic performance tracking.</p>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="feature-item">
+              <i class="fas fa-money-check-alt"></i>
+              <h3>Financials</h3>
+              <p>Handle fee structures, payments, and student accounts.</p>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="feature-item">
+              <i class="fas fa-home"></i>
+              <h3>Boarding</h3>
+              <p>Oversee boarding approvals and student accommodations.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer-section">
+      <div class="container">
+        <div class="row">
+          <div class="col-md-8">
+            <ul class="nav">
+              <li class="nav-item">
+                <a class="nav-link" href="{% url 'admissions:application_create' %}">Apply Now</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="#">About Us</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="#">Contact</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="#">Support</a>
+              </li>
+            </ul>
+          </div>
+          <div class="col-md-4 text-md-right">
+            <p>© 2025 Light College Katikamu. All rights reserved.</p>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.3/dist/umd/popper.min.js"></script>
+  <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,141 @@
+{% load static %}
+
+<style>
+    :root {
+        --sidebar-bg: rgb(56, 6, 56);
+        --sidebar-text: #ecf0f1;
+        --sidebar-hover: #34495e;
+        --accent-color: #3498db;
+        --accent-color-hover: #2776aa;
+    }
+
+    .sidebar {
+        background-color: var(--sidebar-bg);
+        font-family: 'Poppins', sans-serif;
+        color: var(--sidebar-text);
+        height: 100vh;
+        overflow-y: auto;
+        box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+    }
+
+    .sidebar-header {
+        padding: 20px;
+        background: linear-gradient(135deg, black, rgb(7, 7, 7));
+        text-align: center;
+    }
+
+    .profile-image {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 3px solid #fff;
+        box-shadow: 0 0 20px rgba(0, 0, 0, 0.2);
+        transition: transform 0.3s ease;
+    }
+
+    .profile-image:hover {
+        transform: scale(1.05);
+    }
+
+    .profile-info p {
+        margin: 10px 0;
+        font-size: 14px;
+        text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+    }
+
+    .username {
+        font-weight: 600;
+        font-size: 18px;
+        margin-top: 15px;
+    }
+
+    .user-role {
+        font-style: italic;
+        opacity: 0.8;
+    }
+
+    .nav-pills .nav-link {
+        padding: 12px 20px;
+        color: var(--sidebar-text);
+        transition: all 0.3s ease;
+        border-radius: 0;
+        border-left: 4px solid transparent;
+    }
+
+    .nav-pills .nav-link:hover,
+    .nav-pills .nav-link:focus,
+    .nav-pills .nav-link:active {
+        background-color: var(--sidebar-hover);
+        color: var(--accent-color) !important;
+        border-left: 4px solid var(--accent-color);
+    }
+
+    .nav-pills .nav-link i {
+        margin-right: 10px;
+        font-size: 18px;
+        width: 25px;
+        text-align: center;
+    }
+
+    .category-content {
+        padding: 20px;
+    }
+
+    .category-content h2 {
+        font-size: 16px;
+        font-weight: 600;
+        margin-bottom: 15px;
+        color: var(--accent-color);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        border-bottom: 2px solid var(--accent-color);
+        padding-bottom: 10px;
+    }
+
+    .footer-message {
+        position: absolute;
+        bottom: 20px;
+        left: 20px;
+        right: 20px;
+        text-align: center;
+        font-size: 12px;
+        opacity: 0.7;
+    }
+</style>
+
+<aside class="main-sidebar elevation-4">
+    <div class="sidebar">
+        <div class="sidebar-header">
+            {% if user_profile %}
+                {% if user_profile.image %}
+                    <img src="{{ user_profile.image.url }}" alt="Profile Image" class="profile-image">
+                {% else %}
+                    <img src="{% static 'avatar.jpg' %}" alt="Default Profile Image" class="profile-image">
+                {% endif %}
+                <p class="username">{{ user_profile.staff.username }}</p>
+                <p class="user-role">{{ user_profile.get_category_display }}</p>
+            {% else %}
+                <p>No profile available</p>
+            {% endif %}
+        </div>
+        
+        <nav class="mt-4">
+            <div class="category-content">
+                <h2>{{ category_content.title }}</h2>
+                <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
+                    {% for link in category_content.links %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ link.url }}">
+                                <i class="{{ link.icon_class }}"></i>
+                                <span>{{ link.name }}</span>
+                            </a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </nav>
+
+        <p class="footer-message">{{ category_content.message }}</p>
+    </div>
+</aside>

@@ -1,0 +1,488 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Register Student{% endblock %}
+
+{% block content %}
+<div class="application-wrapper">
+  <div class="container">
+    <div class="card main-card shadow-lg border-0">
+      <div class="card-header bg-primary text-white text-center py-4">
+        <h1 class="fw-bold mb-0">Register Student</h1>
+        <p class="lead mb-0">Search for a student and complete their term registration</p>
+      </div>
+      <div class="card-body p-4 p-lg-5">
+        {% with perms=user.get_all_permissions %}
+          {% if 'registration.add_studentregistration' in perms %}
+            {% if form.errors or form.non_field_errors %}
+              <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                <strong>Please correct the errors below:</strong>
+                <ul>
+                  {% for field in form %}
+                    {% if field.errors %}
+                      <li>{{ field.label }}: {{ field.errors|join:", " }}</li>
+                    {% endif %}
+                  {% endfor %}
+                  {% if form.non_field_errors %}
+                    <li>{{ form.non_field_errors|join:", " }}</li>
+                  {% endif %}
+                </ul>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+              </div>
+            {% endif %}
+
+            <!-- Student Search -->
+            <div class="mb-4">
+              <div class="form-floating">
+                <input type="text" class="form-control" id="student-search" placeholder="Search by name or admission number" autocomplete="off">
+                <label for="student-search">Search Student (Name or Admission No.)</label>
+              </div>
+              <div id="search-results" class="dropdown-menu w-100 mt-2" style="max-height: 200px; overflow-y: auto;"></div>
+            </div>
+
+            <!-- Student Details (Hidden until selected) -->
+            <div id="student-details" class="mb-4" style="display: none;">
+              <h4>Student Details</h4>
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <p><strong>Name:</strong> <span id="student-name"></span></p>
+                  <p><strong>Admission No:</strong> <span id="admission-no"></span></p>
+                </div>
+                <div class="col-md-6">
+                  <p><strong>Class Applying:</strong> <span id="class-applying"></span></p>
+                  <p><strong>Level:</strong> <span id="student-level"></span></p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Registration Form (Hidden until selected) -->
+            <div id="registration-form" style="display: none;">
+              <h4>Complete Term Registration</h4>
+              <form method="post" class="needs-validation" novalidate id="registration-form-submit">
+                {% csrf_token %}
+                <div class="row g-4">
+                  <div class="col-md-6">
+                    <div class="form-floating">
+                      {{ form.current_class }}
+                      <label for="{{ form.current_class.id_for_label }}">Class Stream</label>
+                      {% if form.current_class.errors %}
+                        <div class="invalid-feedback d-block">{{ form.current_class.errors|join:", " }}</div>
+                      {% endif %}
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="form-floating">
+                      {{ form.term }}
+                      <label for="{{ form.term.id_for_label }}">Term</label>
+                      {% if form.term.errors %}
+                        <div class="invalid-feedback d-block">{{ form.term.errors|join:", " }}</div>
+                      {% endif %}
+                    </div>
+                  </div>
+                  <div class="col-12">
+                    <label class="form-label">Optional Subjects (Select up to 3)</label>
+                    {{ form.subjects }}
+                    {% if form.subjects.errors %}
+                      <div class="invalid-feedback d-block">{{ form.subjects.errors|join:", " }}</div>
+                      {% else %}
+                        <small class="form-text text-muted">Compulsory subjects are automatically included. You may modify optional subjects from those selected during admission.</small>
+                      {% endif %}
+                  </div>
+                  {{ form.student }}
+                </div>
+                <div class="d-flex justify-content-end mt-4">
+                  <button type="submit" class="btn btn-primary me-2">Register Student</button>
+                  <a href="{% url 'registration:student_list' %}" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+              </form>
+            </div>
+          {% else %}
+            <div class="alert alert-danger">You do not have permission to register students.</div>
+          {% endif %}
+        {% endwith %}
+      </div>
+      <div class="card-footer text-center py-3 text-muted">
+        <small>Ensure all registration details are accurate before submission</small>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const searchInput = document.getElementById('student-search');
+      const searchResults = document.getElementById('search-results');
+      const studentDetails = document.getElementById('student-details');
+      const registrationForm = document.getElementById('registration-form');
+      const form = document.getElementById('registration-form-submit');
+      const studentInput = document.getElementById('id_student');
+      const levelDisplay = document.getElementById('student-level');
+
+      // Bootstrap form validation
+      (function() {
+        'use strict';
+        window.addEventListener('load', function() {
+          var forms = document.getElementsByClassName('needs-validation');
+          Array.prototype.filter.call(forms, function(form) {
+            form.addEventListener('submit', function(event) {
+              if (form.checkValidity() === false) {
+                event.preventDefault();
+                event.stopPropagation();
+              }
+              form.classList.add('was-validated');
+            }, false);
+          });
+        }, false);
+      })();
+
+      // Student search with debounce
+      let searchTimeout;
+      searchInput.addEventListener('input', function() {
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(() => {
+          const query = this.value.trim();
+          if (query.length < 2) {
+            searchResults.innerHTML = '';
+            searchResults.classList.remove('show');
+            return;
+          }
+
+          fetch(`/registration/search-applications/?q=${encodeURIComponent(query)}`, {
+            headers: {
+              'X-Requested-With': 'XMLHttpRequest',
+            },
+          })
+            .then(response => response.json())
+            .then(data => {
+              searchResults.innerHTML = '';
+              if (data.applications.length > 0) {
+                data.applications.forEach(app => {
+                  const div = document.createElement('div');
+                  div.className = 'dropdown-item';
+                  div.innerHTML = `${app.first_name} ${app.last_name} (${app.admission_number})`;
+                  div.dataset.studentId = app.student_id;
+                  div.dataset.id = app.id;
+                  div.dataset.level = app.level;
+                  div.addEventListener('click', () => {
+                    selectApplication(app);
+                    searchResults.innerHTML = '';
+                    searchResults.classList.remove('show');
+                    searchInput.value = `${app.first_name} ${app.last_name} (${app.admission_number})`;
+                  });
+                  searchResults.appendChild(div);
+                });
+                searchResults.classList.add('show');
+              } else {
+                searchResults.innerHTML = '<div class="dropdown-item">No approved applications found</div>';
+                searchResults.classList.add('show');
+              }
+            })
+            .catch(error => {
+              console.error('Error fetching applications:', error);
+              searchResults.innerHTML = '<div class="dropdown-item">Error fetching applications</div>';
+              searchResults.classList.add('show');
+            });
+        }, 300);
+      });
+
+      // Hide search results when clicking outside
+      document.addEventListener('click', function(event) {
+        if (!searchInput.contains(event.target) && !searchResults.contains(event.target)) {
+          searchResults.innerHTML = '';
+          searchResults.classList.remove('show');
+        }
+      });
+
+      // Select application and show details
+      function selectApplication(app) {
+        // Populate student details
+        document.getElementById('student-name').textContent = `${app.first_name} ${app.last_name}`;
+        document.getElementById('admission-no').textContent = app.admission_number;
+        document.getElementById('class-applying').textContent = app.class_applying;
+        levelDisplay.textContent = app.level === 'O' ? 'O Level' : 'A Level';
+
+        // Set hidden student field
+        studentInput.value = app.student_id;
+
+        // Show details and form
+        studentDetails.style.display = 'block';
+        registrationForm.style.display = 'block';
+
+        // Submit form to update class and subject choices
+        const formData = new FormData();
+        formData.append('student', app.student_id);
+        formData.append('csrfmiddlewaretoken', getCookie('csrftoken'));
+        fetch(window.location.href, {
+          method: 'POST',
+          body: formData,
+          headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+          },
+        })
+          .then(response => response.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(html, 'text/html');
+            const newForm = doc.getElementById('registration-form-submit');
+            if (newForm) {
+              form.innerHTML = newForm.innerHTML;
+            }
+          })
+          .catch(error => {
+            console.error('Error updating form:', error);
+          });
+      }
+
+      // Get CSRF token
+      function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+          const cookies = document.cookie.split(';');
+          for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+              cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+              break;
+            }
+          }
+        }
+        return cookieValue;
+      }
+
+      // Log form errors for debugging
+      form.addEventListener('submit', function(event) {
+        if (!form.checkValidity()) {
+          event.preventDefault();
+          event.stopPropagation();
+          console.log('Form validation failed. Check form data:');
+          const formData = new FormData(form);
+          for (let [key, value] of formData.entries()) {
+            console.log(`${key}: ${value}`);
+          }
+        }
+        form.classList.add('was-validated');
+      });
+    });
+  </script>
+{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary-color: #3b82f6;
+      --primary-hover: #2563eb;
+      --secondary-color: #94a3b8;
+      --success-color: #10b981;
+      --danger-color: #ef4444;
+      --warning-color: #f59e0b;
+      --background-color: #1e293b;
+      --card-background: #2d3748;
+      --text-color: #e2e8f0;
+      --muted-text: #94a3b8;
+      --input-background: #374151;
+      --input-border: #4b5563;
+      --border-radius: 0.5rem;
+      --transition: all 0.3s ease;
+    }
+
+    html, body {
+      height: 100%;
+      margin: 0;
+      font-family: 'Inter', sans-serif;
+      background-color: var(--background-color);
+      color: var(--text-color);
+    }
+
+    .application-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .container {
+      max-width: 1200px;
+      width: 100%;
+    }
+
+    .main-card {
+      border-radius: var(--border-radius);
+      background-color: var(--card-background);
+      color: var(--text-color);
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .card-header {
+      background: linear-gradient(135deg, var(--primary-color), var(--primary-hover));
+      border: none;
+      flex-shrink: 0;
+      padding: 1.5rem;
+    }
+
+    .card-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.5rem;
+    }
+
+    .card-footer {
+      background-color: var(--card-background);
+      border-top: 1px solid var(--input-border);
+      flex-shrink: 0;
+      padding: 0.75rem;
+    }
+
+    h1, h4, h5 {
+      font-family: 'Poppins', sans-serif;
+      color: var(--text-color);
+    }
+
+    .btn {
+      border-radius: var(--border-radius);
+      font-weight: 500;
+      transition: var(--transition);
+    }
+
+    .btn-primary {
+      background-color: var(--primary-color);
+      border-color: var(--primary-color);
+      color: white;
+    }
+
+    .btn-primary:hover,
+    .btn-primary:focus {
+      background-color: var(--primary-hover);
+      border-color: var(--primary-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+    }
+
+    .btn-outline-secondary {
+      color: var(--secondary-color);
+      border-color: var(--secondary-color);
+      background-color: transparent;
+    }
+
+    .btn-outline-secondary:hover,
+    .btn-outline-secondary:focus {
+      background-color: var(--secondary-color);
+      color: var(--card-background);
+      transform: translateY(-2px);
+    }
+
+    .form-floating > .form-control,
+    .form-floating > .form-select {
+      border-radius: var(--border-radius);
+      border: 1px solid var(--input-border);
+      background-color: var(--input-background);
+      color: var(--text-color);
+      height: calc(3rem + 2px);
+      padding: 0.75rem;
+    }
+
+    .form-floating > .form-control:focus,
+    .form-floating > .form-select:focus {
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 0.25rem rgba(59, 130, 246, 0.3);
+      background-color: var(--input-background);
+    }
+
+    .form-floating > label {
+      padding: 0.75rem;
+      color: var(--muted-text);
+    }
+
+    .form-check-input:checked {
+      background-color: var(--primary-color);
+      border-color: var(--primary-color);
+    }
+
+    .form-check-input:focus {
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 0.25rem rgba(59, 130, 246, 0.3);
+    }
+
+    .alert-danger {
+      background-color: #7f1d1d;
+      border-color: #991b1b;
+      color: #f87171;
+    }
+
+    .btn-close {
+      filter: invert(1) grayscale(100%) brightness(200%);
+    }
+
+    .text-muted {
+      color: var(--muted-text) !important;
+    }
+
+    .dropdown-menu {
+      background-color: var(--card-background);
+      border: 1px solid var(--input-border);
+      color: var(--text-color);
+    }
+
+    .dropdown-item {
+      color: var(--text-color);
+    }
+
+    .dropdown-item:hover {
+      background-color: var(--input-background);
+      color: var(--text-color);
+    }
+
+    .invalid-feedback {
+      color: var(--danger-color);
+      font-size: 0.875rem;
+    }
+
+    .was-validated .form-control:invalid,
+    .was-validated .form-select:invalid {
+      border-color: var(--danger-color);
+      padding-right: calc(1.5em + 0.75rem);
+      background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' width='12' height='12' fill='none' stroke='%23ef4444'%3e%3ccircle cx='6' cy='6' r='4.5'/%3e%3cpath stroke-linejoin='round' d='M5.8 3.6h.4L6 6.5z'/%3e%3ccircle cx='6' cy='8.2' r='.6' fill='%23ef4444' stroke='none'/%3e%3c/svg%3e");
+      background-repeat: no-repeat;
+      background-position: right calc(0.375em + 0.1875rem) center;
+      background-size: calc(0.75em + 0.375rem) calc(0.75em + 0.375rem);
+    }
+
+    .was-validated .form-control:valid,
+    .was-validated .form-select:valid {
+      border-color: var(--success-color);
+      padding-right: calc(1.5em + 0.75rem);
+      background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3e%3cpath fill='%2310b981' d='M2.3 6.73.6 4.53c-.4-1.04.46-1.4 1.1-.8l1.1 1.4 3.4-3.8c.6-.63 1.6-.27 1.2.7l-4 4.6c-.43.5-.8.4-1.1.1z'/%3e%3c/svg%3e");
+      background-repeat: no-repeat;
+      background-position: right calc(0.375em + 0.1875rem) center;
+      background-size: calc(0.75em + 0.375rem) calc(0.75em + 0.375rem);
+    }
+
+    @media (max-width: 768px) {
+      .card-body {
+        padding: 1rem !important;
+      }
+
+      .form-floating > .form-control,
+      .form-floating > .form-select {
+        height: calc(2.5rem + 2px);
+        font-size: 0.9rem;
+      }
+
+      .form-floating > label {
+        padding: 0.5rem;
+      }
+    }
+  </style>
+{% endblock %}

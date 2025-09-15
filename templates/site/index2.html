@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+{% load crispy_forms_tags %}
+{% load static %}
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NUP</title>
+    <link rel="stylesheet" href="https://code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
+    <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+    <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>National Unity Platform</title>
+        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+        <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.1.3/css/bootstrap.min.css" rel="stylesheet">
+        <style>
+            :root {
+                --primary-color: #e30808;
+                --secondary-color: #17a2b8;
+                --accent-color: #0854ec;
+                --text-color: #333;
+                --light-bg: #f8f9fa;
+            }
+            body {
+                font-family: 'Poppins', sans-serif;
+                color: var(--text-color);
+                line-height: 1.6;
+            }
+            .navbar {
+                background-color: rgba(227, 8, 8, 0.95);
+                box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+                padding: 0.5rem 1rem;
+                transition: all 0.3s ease;
+            }
+            .navbar-brand {
+                color: white !important;
+                font-weight: 700;
+                font-size: 1.5rem;
+                display: flex;
+                align-items: center;
+            }
+            .navbar-brand img {
+                margin-right: 10px;
+                transition: transform 0.3s ease;
+            }
+            .navbar-brand:hover img {
+                transform: scale(1.1);
+            }
+            .nav-link {
+                color: white !important;
+                font-weight: 600;
+                padding: 0.5rem 1rem !important;
+                margin: 0 0.2rem;
+                position: relative;
+                transition: all 0.3s ease;
+            }
+            .nav-link::after {
+                content: '';
+                position: absolute;
+                width: 0;
+                height: 2px;
+                bottom: 0;
+                left: 50%;
+                background-color: white;
+                transition: all 0.3s ease;
+            }
+            .nav-link:hover::after {
+                width: 100%;
+                left: 0;
+            }
+            .nav-link:hover {
+                color: var(--accent-color) !important;
+                transform: translateY(-2px);
+            }
+            .navbar-toggler {
+                border: none;
+                padding: 0.25rem 0.75rem;
+            }
+            .navbar-toggler:focus {
+                box-shadow: none;
+            }
+            .navbar-toggler-icon {
+                background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba(255, 255, 255, 0.85)' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+            }
+            @media (max-width: 991.98px) {
+                .navbar-nav {
+                    background-color: rgba(227, 8, 8, 0.95);
+                    padding: 1rem;
+                    border-radius: 0.5rem;
+                }
+            }
+        </style>
+
+        <!-- Navigation -->
+        <nav class="navbar navbar-expand-lg fixed-top">
+            <div class="container">
+                <a class="navbar-brand" href="#">
+                    <img src="{% static 'image/logo1.png' %}" alt="NUP Logo" height="40">
+                    National Unity Platform
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav ms-auto">
+                        <li class="nav-item"><a class="nav-link" href="{% url 'index' %}">Home</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{% url 'about' %}">Articles</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{% url 'site_services' %}">Electionss</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#departments">Donate</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#departments">Profile</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#doctors">Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+
+            <style>
+                :root {
+                    --primary-color: #e30808;
+                    --secondary-color: #17a2b8;
+                    --accent-color: #0854ec;
+                    --text-color: #333;
+                    --light-bg: #f8f9fa;
+                }
+                body {
+                    font-family: 'Poppins', sans-serif;
+                    color: var(--text-color);
+                    line-height: 1.6;
+                }
+                .carousel-container {
+                    background-color: var(--light-bg);
+                    padding: 3rem 0;
+                    margin-top: 70px; /* Adjust based on your navbar height */
+                }
+                .carousel-wrapper {
+                    background-color: white;
+                    border-radius: 15px;
+                    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+                    overflow: hidden;
+                }
+                .main-carousel {
+                    height: 400px;
+                }
+                .main-carousel .carousel-item img {
+                    object-fit: cover;
+                    height: 400px;
+                    width: 100%;
+                }
+                .thumbnails {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 10px;
+                    padding: 15px;
+                }
+                .thumbnail {
+                    cursor: pointer;
+                    border-radius: 10px;
+                    overflow: hidden;
+                    transition: all 0.3s ease;
+                }
+                .thumbnail img {
+                    width: 100%;
+                    height: 80px;
+                    object-fit: cover;
+                }
+                .thumbnail.active {
+                    box-shadow: 0 0 0 3px var(--primary-color);
+                }
+                .thumbnail:hover {
+                    transform: scale(1.05);
+                }
+                .carousel-text {
+                    padding: 20px;
+                }
+                .carousel-text h2 {
+                    color: var(--primary-color);
+                    font-weight: 700;
+                    margin-bottom: 15px;
+                }
+                .carousel-text p {
+                    font-size: 1rem;
+                    margin-bottom: 20px;
+                }
+                .btn-primary {
+                    background-color: var(--primary-color);
+                    border-color: var(--primary-color);
+                    padding: 10px 20px;
+                    font-weight: 600;
+                    transition: all 0.3s ease;
+                }
+                .btn-primary:hover {
+                    background-color: var(--accent-color);
+                    border-color: var(--accent-color);
+                    transform: translateY(-2px);
+                }
+            </style>
+        </head>
+        <body>
+            <div class="carousel-container">
+                <div class="container">
+                    <div class="carousel-wrapper">
+                        <div class="row">
+                            <div class="col-md-8">
+                                <div id="mainCarousel" class="carousel slide main-carousel" data-bs-ride="carousel">
+                                    <div class="carousel-inner">
+                                        <div class="carousel-item active">
+                                            <img src="https://picsum.photos/800/400?random=1" class="d-block w-100" alt="Slide 1">
+                                        </div>
+                                        <div class="carousel-item">
+                                            <img src="https://picsum.photos/800/400?random=2" class="d-block w-100" alt="Slide 2">
+                                        </div>
+                                        <div class="carousel-item">
+                                            <img src="https://picsum.photos/800/400?random=3" class="d-block w-100" alt="Slide 3">
+                                        </div>
+                                        <div class="carousel-item">
+                                            <img src="https://picsum.photos/800/400?random=4" class="d-block w-100" alt="Slide 4">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="row h-100">
+                                    <div class="col-md-4 h-100">
+                                        <div class="thumbnails h-100">
+                                            <div class="thumbnail active" data-bs-target="#mainCarousel" data-bs-slide-to="0">
+                                                <img src="https://picsum.photos/200/200?random=1" alt="Thumbnail 1">
+                                            </div>
+                                            <div class="thumbnail" data-bs-target="#mainCarousel" data-bs-slide-to="1">
+                                                <img src="https://picsum.photos/200/200?random=2" alt="Thumbnail 2">
+                                            </div>
+                                            <div class="thumbnail" data-bs-target="#mainCarousel" data-bs-slide-to="2">
+                                                <img src="https://picsum.photos/200/200?random=3" alt="Thumbnail 3">
+                                            </div>
+                                            <div class="thumbnail" data-bs-target="#mainCarousel" data-bs-slide-to="3">
+                                                <img src="https://picsum.photos/200/200?random=4" alt="Thumbnail 4">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-8">
+                                        <div class="carousel-text">
+                                            <h2>Welcome to Our Platform</h2>
+                                            <p>Discover the power of unity and progress. Our platform is dedicated to bringing people together and fostering positive change in our community.</p>
+                                            <a href="#" class="btn btn-primary">Learn More</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.1.3/js/bootstrap.bundle.min.js"></script>
+            <script>
+                document.addEventListener('DOMContentLoaded', function() {
+                    const mainCarousel = document.querySelector('#mainCarousel');
+                    const thumbnails = document.querySelectorAll('.thumbnail');
+        
+                    mainCarousel.addEventListener('slide.bs.carousel', function (e) {
+                        thumbnails.forEach(thumb => thumb.classList.remove('active'));
+                        thumbnails[e.to].classList.add('active');
+                    });
+        
+                    thumbnails.forEach(thumb => {
+                        thumb.addEventListener('click', function() {
+                            thumbnails.forEach(t => t.classList.remove('active'));
+                            this.classList.add('active');
+                        });
+                    });
+                });
+            </script>
+  
+
+      <style>
+          .events-container {
+              background-color: var(--light-bg);
+              padding: 3rem 0;
+              overflow: hidden;
+          }
+          .events-wrapper {
+              position: relative;
+          }
+          .events-scroll {
+              display: flex;
+              overflow-x: auto;
+              scroll-behavior: smooth;
+              -webkit-overflow-scrolling: touch;
+              scrollbar-width: none; /* Firefox */
+              -ms-overflow-style: none;  /* Internet Explorer 10+ */
+          }
+          .events-scroll::-webkit-scrollbar { /* WebKit */
+              width: 0;
+              height: 0;
+          }
+          .event-card {
+              flex: 0 0 auto;
+              width: 300px;
+              margin-right: 20px;
+              background-color: white;
+              border-radius: 15px;
+              overflow: hidden;
+              box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+              transition: transform 0.3s ease, box-shadow 0.3s ease;
+          }
+          .event-card:hover {
+              transform: translateY(-5px);
+              box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+          }
+          .event-image {
+              height: 200px;
+              overflow: hidden;
+          }
+          .event-image img {
+              width: 100%;
+              height: 100%;
+              object-fit: cover;
+              transition: transform 0.3s ease;
+          }
+          .event-card:hover .event-image img {
+              transform: scale(1.1);
+          }
+          .event-details {
+              padding: 20px;
+          }
+          .event-date {
+              font-size: 0.9rem;
+              color: var(--primary-color);
+              font-weight: 600;
+              margin-bottom: 10px;
+          }
+          .event-title {
+              font-size: 1.2rem;
+              font-weight: 700;
+              margin-bottom: 10px;
+              color: var(--text-color);
+          }
+          .event-description {
+              font-size: 0.9rem;
+              color: #666;
+              margin-bottom: 15px;
+          }
+          .btn-more {
+              background-color: var(--primary-color);
+              color: white;
+              border: none;
+              padding: 8px 15px;
+              border-radius: 5px;
+              font-size: 0.9rem;
+              font-weight: 600;
+              transition: background-color 0.3s ease;
+          }
+          .btn-more:hover {
+              background-color: var(--accent-color);
+          }
+          .scroll-button {
+              position: absolute;
+              top: 50%;
+              transform: translateY(-50%);
+              background-color: rgba(255,255,255,0.8);
+              border: none;
+              border-radius: 50%;
+              width: 40px;
+              height: 40px;
+              font-size: 1.2rem;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              cursor: pointer;
+              transition: background-color 0.3s ease;
+              z-index: 10;
+          }
+          .scroll-button:hover {
+              background-color: rgba(255,255,255,1);
+          }
+          .scroll-left {
+              left: 10px;
+          }
+          .scroll-right {
+              right: 10px;
+          }
+          @keyframes scroll {
+              0% {
+                  transform: translateX(0);
+              }
+              100% {
+                  transform: translateX(-100%);
+              }
+          }
+          .events-scroll {
+              animation: scroll 60s linear infinite;
+          }
+          .events-scroll:hover {
+              animation-play-state: paused;
+          }
+      </style>
+
+      <div class="events-container">
+          <div class="container">
+              <h2 class="text-center mb-4">Upcoming Events</h2>
+              <div class="events-wrapper">
+                  <button class="scroll-button scroll-left">&lt;</button>
+                  <div class="events-scroll">
+                      <!-- Event cards will be dynamically inserted here -->
+                  </div>
+                  <button class="scroll-button scroll-right">&gt;</button>
+              </div>
+          </div>
+      </div>
+  
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.1.3/js/bootstrap.bundle.min.js"></script>
+      <script>
+          const events = [
+              {
+                  date: '2024-11-15',
+                  title: 'Community Town Hall',
+                  description: 'Join us for an open discussion on local issues and upcoming initiatives.',
+                  image: 'https://picsum.photos/300/200?random=1'
+              },
+              {
+                  date: '2024-12-01',
+                  title: 'Annual Charity Gala',
+                  description: 'An elegant evening to raise funds for our community projects.',
+                  image: 'https://picsum.photos/300/200?random=2'
+              },
+              {
+                  date: '2025-01-10',
+                  title: 'Youth Leadership Workshop',
+                  description: 'Empowering the next generation of community leaders.',
+                  image: 'https://picsum.photos/300/200?random=3'
+              },
+              {
+                  date: '2025-02-14',
+                  title: 'Valentine\'s Day Food Drive',
+                  description: 'Spread love by donating food to those in need.',
+                  image: 'https://picsum.photos/300/200?random=4'
+              },
+              {
+                  date: '2025-03-22',
+                  title: 'Spring Clean-up Initiative',
+                  description: 'Help beautify our community as we welcome spring.',
+                  image: 'https://picsum.photos/300/200?random=5'
+              }
+          ];
+  
+          function createEventCard(event) {
+              return `
+                  <div class="event-card">
+                      <div class="event-image">
+                          <img src="${event.image}" alt="${event.title}">
+                      </div>
+                      <div class="event-details">
+                          <div class="event-date">${formatDate(event.date)}</div>
+                          <h3 class="event-title">${event.title}</h3>
+                          <p class="event-description">${event.description}</p>
+                          <button class="btn-more" onclick="showEventDetails('${event.title}')">More</button>
+                      </div>
+                  </div>
+              `;
+          }
+  
+          function formatDate(dateString) {
+              const options = { year: 'numeric', month: 'long', day: 'numeric' };
+              return new Date(dateString).toLocaleDateString('en-US', options);
+          }
+  
+          function showEventDetails(eventTitle) {
+              alert(`You clicked on: ${eventTitle}. More details would be shown here.`);
+          }
+  
+          function populateEvents() {
+              const scrollContainer = document.querySelector('.events-scroll');
+              events.forEach(event => {
+                  scrollContainer.innerHTML += createEventCard(event);
+              });
+              // Duplicate events for continuous scrolling effect
+              scrollContainer.innerHTML += scrollContainer.innerHTML;
+          }
+  
+          document.addEventListener('DOMContentLoaded', function() {
+              populateEvents();
+  
+              const scrollContainer = document.querySelector('.events-scroll');
+              const scrollLeftBtn = document.querySelector('.scroll-left');
+              const scrollRightBtn = document.querySelector('.scroll-right');
+  
+              scrollLeftBtn.addEventListener('click', () => {
+                  scrollContainer.scrollBy({ left: -300, behavior: 'smooth' });
+              });
+  
+              scrollRightBtn.addEventListener('click', () => {
+                  scrollContainer.scrollBy({ left: 300, behavior: 'smooth' });
+              });
+          });
+      </script>
+
+    <style>
+
+        .news-container {
+            padding: 3rem 0;
+        }
+        .news-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+        .news-item {
+            background-color: #fff;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .news-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+        }
+        .news-image {
+            position: relative;
+            height: 200px;
+            overflow: hidden;
+        }
+        .news-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+        .news-item:hover .news-image img {
+            transform: scale(1.1);
+        }
+        .news-category {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background-color: var(--primary-color);
+            color: #fff;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .news-content {
+            padding: 1rem;
+        }
+        .news-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            line-height: 1.3;
+        }
+        .news-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            color: #666;
+        }
+        .news-date {
+            display: flex;
+            align-items: center;
+        }
+        .news-date i {
+            margin-right: 5px;
+        }
+        .news-views {
+            display: flex;
+            align-items: center;
+        }
+        .news-views i {
+            margin-right: 5px;
+        }
+        .section-title {
+            position: relative;
+            display: inline-block;
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            padding-bottom: 0.5rem;
+        }
+        .section-title::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 50px;
+            height: 3px;
+            background-color: var(--primary-color);
+        }
+        .load-more {
+            margin-top: 2rem;
+            text-align: center;
+        }
+        .btn-load-more {
+            background-color: var(--primary-color);
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: background-color 0.3s ease;
+        }
+        .btn-load-more:hover {
+            background-color: var(--accent-color);
+        }
+        .btn-load-more i {
+            margin-left: 5px;
+        }
+    </style>
+
+    <div class="news-container">
+        <div class="container">
+            <h2 class="section-title">Latest News</h2>
+            <div class="news-grid" id="newsGrid">
+                <!-- News items will be dynamically inserted here -->
+            </div>
+            <div class="load-more">
+                <button class="btn-load-more" id="loadMoreBtn">
+                    Load More <i class="fas fa-sync-alt"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.1.3/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const newsItems = [
+            {
+                title: "Community Rallies to Support Local Businesses Amid Economic Challenges",
+                category: "Community",
+                image: "https://picsum.photos/300/200?random=1",
+                date: "2024-10-15",
+                views: 1234
+            },
+            {
+                title: "New Youth Center Opens Its Doors, Offering Safe Space for Teens",
+                category: "Education",
+                image: "https://picsum.photos/300/200?random=2",
+                date: "2024-10-14",
+                views: 987
+            },
+            {
+                title: "Local Artist's Mural Brings Color and Hope to Downtown Area",
+                category: "Culture",
+                image: "https://picsum.photos/300/200?random=3",
+                date: "2024-10-13",
+                views: 2345
+            },
+            {
+                title: "City Council Approves Green Initiative, Aiming for Carbon Neutrality by 2030",
+                category: "Environment",
+                image: "https://picsum.photos/300/200?random=4",
+                date: "2024-10-12",
+                views: 1678
+            },
+            {
+                title: "Annual Food Festival Returns, Showcasing Diverse Culinary Traditions",
+                category: "Events",
+                image: "https://picsum.photos/300/200?random=5",
+                date: "2024-10-11",
+                views: 3210
+            },
+            {
+                title: "Local Sports Team Advances to National Championships",
+                category: "Sports",
+                image: "https://picsum.photos/300/200?random=6",
+                date: "2024-10-10",
+                views: 2789
+            }
+        ];
+
+        function createNewsItem(item) {
+            return `
+                <div class="news-item">
+                    <div class="news-image">
+                        <img src="${item.image}" alt="${item.title}">
+                        <span class="news-category">${item.category}</span>
+                    </div>
+                    <div class="news-content">
+                        <h3 class="news-title">${item.title}</h3>
+                        <div class="news-meta">
+                            <span class="news-date"><i class="far fa-calendar-alt"></i> ${formatDate(item.date)}</span>
+                            <span class="news-views"><i class="far fa-eye"></i> ${item.views}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function formatDate(dateString) {
+            const options = { year: 'numeric', month: 'long', day: 'numeric' };
+            return new Date(dateString).toLocaleDateString('en-US', options);
+        }
+
+        function populateNews(start = 0, count = 3) {
+            const newsGrid = document.getElementById('newsGrid');
+            const fragment = document.createDocumentFragment();
+            
+            for (let i = start; i < start + count && i < newsItems.length; i++) {
+                const newsItemElement = document.createElement('div');
+                newsItemElement.innerHTML = createNewsItem(newsItems[i]);
+                fragment.appendChild(newsItemElement.firstElementChild);
+            }
+            
+            newsGrid.appendChild(fragment);
+            
+            if (newsGrid.children.length >= newsItems.length) {
+                document.getElementById('loadMoreBtn').style.display = 'none';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            populateNews();
+
+            document.getElementById('loadMoreBtn').addEventListener('click', function() {
+                populateNews(document.getElementById('newsGrid').children.length, 3);
+            });
+        });
+    </script>
+
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.1.3/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+
+ 
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.1.3/js/bootstrap.bundle.min.js"></script>
+
+
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

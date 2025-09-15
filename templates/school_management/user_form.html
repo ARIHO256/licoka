@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Create User{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+  <h1>Create User</h1>
+  {% with perms=user.get_all_permissions %}
+    {% if 'auth.add_user' in perms %}
+      {% if form.errors %}
+        <div class="alert alert-danger">
+          Please correct the errors below.
+        </div>
+      {% endif %}
+      <form method="post" class="needs-validation" novalidate>
+        {% csrf_token %}
+        {% for field in form %}
+          <div class="form-group">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}
+              <div class="invalid-feedback">{{ field.errors|join:", " }}</div>
+            {% endif %}
+            {% if field.help_text %}
+              <small class="form-text text-muted">{{ field.help_text }}</small>
+            {% endif %}
+          </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary">Create User</button>
+        <a href="{% url 'school_management:user_list' %}" class="btn btn-secondary">Cancel</a>
+      </form>
+    {% else %}
+      <div class="alert alert-danger">You do not have permission to create users.</div>
+    {% endif %}
+  {% endwith %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+  <script>
+    // Bootstrap form validation
+    (function() {
+      'use strict';
+      window.addEventListener('load', function() {
+        var forms = document.getElementsByClassName('needs-validation');
+        Array.prototype.filter.call(forms, function(form) {
+          form.addEventListener('submit', function(event) {
+            if (form.checkValidity() === false) {
+              event.preventDefault();
+              event.stopPropagation();
+            }
+            form.classList.add('was-validated');
+          }, false);
+        });
+      }, false);
+    })();
+  </script>
+{% endblock %}

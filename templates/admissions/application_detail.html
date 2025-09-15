@@ -1,0 +1,262 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Application Details{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+  <h1>Application for {{ object.first_name }} {{ object.last_name }}</h1>
+  {% if user.has_perm 'admissions.view_studentapplication' %}
+    <div class="row">
+      <div class="col-md-6">
+        <div class="card mb-4 shadow-sm">
+          <div class="card-header bg-light">
+            <h3 class="section-title mb-0">Personal Details</h3>
+          </div>
+          <div class="card-body">
+            <dl class="row">
+              <dt class="col-sm-4">Name:</dt>
+              <dd class="col-sm-8">{{ object.first_name }} {{ object.last_name }}</dd>
+              <dt class="col-sm-4">Date of Birth:</dt>
+              <dd class="col-sm-8">{{ object.date_of_birth }}</dd>
+              <dt class="col-sm-4">Gender:</dt>
+              <dd class="col-sm-8">{{ object.get_gender_display }}</dd>
+              <dt class="col-sm-4">Level:</dt>
+              <dd class="col-sm-8">{{ object.get_level_display }}</dd>
+              <dt class="col-sm-4">Class Applying:</dt>
+              <dd class="col-sm-8">{{ object.get_class_applying_display }}</dd>
+              <dt class="col-sm-4">Former School:</dt>
+              <dd class="col-sm-8">{{ object.former_school }}</dd>
+              <dt class="col-sm-4">Status:</dt>
+              <dd class="col-sm-8">{{ object.get_status_display }}</dd>
+              <dt class="col-sm-4">Approved By:</dt>
+              <dd class="col-sm-8">{{ object.approved_by|default:"N/A" }}</dd>
+              <dt class="col-sm-4">Admission Number:</dt>
+              <dd class="col-sm-8">{{ object.admission_number|default:"N/A" }}</dd>
+            </dl>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card mb-4 shadow-sm">
+          <div class="card-header bg-light">
+            <h3 class="section-title mb-0">Residence</h3>
+          </div>
+          <div class="card-body">
+            <dl class="row">
+              <dt class="col-sm-4">Place of Residence:</dt>
+              <dd class="col-sm-8">{{ object.place_of_residence }}</dd>
+              <dt class="col-sm-4">Place of Origin:</dt>
+              <dd class="col-sm-8">{{ object.place_of_origin }}</dd>
+              <dt class="col-sm-4">District:</dt>
+              <dd class="col-sm-8">{{ object.district }}</dd>
+              <dt class="col-sm-4">County:</dt>
+              <dd class="col-sm-8">{{ object.county }}</dd>
+              <dt class="col-sm-4">Sub-County:</dt>
+              <dd class="col-sm-8">{{ object.sub_county }}</dd>
+              <dt class="col-sm-4">Village:</dt>
+              <dd class="col-sm-8">{{ object.village }}</dd>
+            </dl>
+          </div>
+        </div>
+        <div class="card mb-4 shadow-sm">
+          <div class="card-header bg-light">
+            <h3 class="section-title mb-0">Health</h3>
+          </div>
+          <div class="card-body">
+            <p><strong>Chronic Disease:</strong> {{ object.chronic_disease|default:"None" }}</p>
+          </div>
+        </div>
+        <div class="card mb-4 shadow-sm">
+          <div class="card-header bg-light">
+            <h3 class="section-title mb-0">Documents</h3>
+          </div>
+          <div class="card-body">
+            <dl class="row">
+              <dt class="col-sm-4">Photo:</dt>
+              <dd class="col-sm-8">
+                {% if object.photo %}
+                  <img src="{{ object.photo.url }}" alt="Photo" class="img-thumbnail" style="max-width: 100px;">
+                {% else %}
+                  N/A
+                {% endif %}
+              </dd>
+              <dt class="col-sm-4">Birth Certificate:</dt>
+              <dd class="col-sm-8">
+                {% if object.birth_certificate %}
+                  <a href="{{ object.birth_certificate.url }}">View</a>
+                {% else %}
+                  N/A
+                {% endif %}
+              </dd>
+              <dt class="col-sm-4">Pass Slip:</dt>
+              <dd class="col-sm-8">
+                {% if object.pass_slip %}
+                  <a href="{{ object.pass_slip.url }}">View</a>
+                {% else %}
+                  N/A
+                {% endif %}
+              </dd>
+            </dl>
+          </div>
+        </div>
+        <div class="card mb-4 shadow-sm">
+          <div class="card-header bg-light">
+            <h3 class="section-title mb-0">Parents/Guardians</h3>
+          </div>
+          <div class="card-body">
+            {% for parent in parents %}
+              <div class="border rounded p-3 mb-2">
+                <p><strong>{{ parent.get_relation_display }}:</strong> {{ parent.parent_first_name }} {{ parent.parent_last_name }}
+                  {% comment %} Note: 'is_deceased' field is not in ParentDetail model. Uncomment and update model/forms if needed. {% endcomment %}
+                  {% comment %} {% if parent.is_deceased %}(Deceased){% endif %} {% endcomment %}
+                </p>
+                <p><strong>Contact:</strong> {{ parent.contact_number|default:"N/A" }}</p>
+                <p><strong>Email:</strong> {{ parent.email|default:"N/A" }}</p>
+                <p><strong>Occupation:</strong> {{ parent.occupation|default:"N/A" }}</p>
+              </div>
+            {% empty %}
+              <p>No parent/guardian details provided.</p>
+            {% endfor %}
+          </div>
+        </div>
+        <div class="card mb-4 shadow-sm">
+          <div class="card-header bg-light">
+            <h3 class="section-title mb-0">Selected Subjects/Combination</h3>
+          </div>
+          <div class="card-body">
+            {% if object.level == 'O' %}
+              <p><strong>Compulsory Subjects:</strong>
+                {% for subject in object.selected_subjects.all %}
+                  {% if subject.subject.is_compulsory %}
+                    {{ subject.subject.name }} ({{ subject.subject.code }}){% if not forloop.last %}, {% endif %}
+                  {% endif %}
+                {% empty %}
+                  None
+                {% endfor %}
+              </p>
+              <p><strong>Optional Subjects:</strong>
+                {% for subject in object.selected_subjects.all %}
+                  {% if not subject.subject.is_compulsory %}
+                    {{ subject.subject.name }} ({{ subject.subject.code }}){% if not forloop.last %}, {% endif %}
+                  {% endif %}
+                {% empty %}
+                  None
+                {% endfor %}
+              </p>
+            {% else %}
+              <p><strong>Combination:</strong> {{ object.combination.name|default:"N/A" }}</p>
+              <p><strong>Subjects:</strong>
+                {% for subject in object.combination.subjects.all %}
+                  {{ subject.name }} ({{ subject.code }}){% if not forloop.last %}, {% endif %}
+                {% empty %}
+                  None
+                {% endfor %}
+              </p>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="mt-3">
+      <a href="{% url 'admissions:application_list' %}" class="btn btn-secondary">Back to List</a>
+      {% if user.has_perm 'admissions.change_studentapplication' %}
+        <a href="{% url 'admissions:application_update' object.pk %}" class="btn btn-warning">Update Status</a>
+      {% endif %}
+    </div>
+  {% else %}
+    <div class="alert alert-danger">You do not have permission to view this application.</div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+  :root {
+    --primary-color: #3b82f6;
+    --primary-hover: #2563eb;
+    --secondary-color: #94a3b8;
+    --success-color: #10b981;
+    --danger-color: #ef4444;
+    --warning-color: #f59e0b;
+    --background-color: #1e293b;
+    --card-background: #2d3748;
+    --text-color: #e2e8f0;
+    --muted-text: #94a3b8;
+    --input-background: #374151;
+    --input-border: #4b5563;
+    --border-radius: 0.5rem;
+    --transition: all 0.3s ease;
+  }
+
+  body {
+    background-color: var(--background-color);
+    color: var(--text-color);
+    font-family: 'Inter', sans-serif;
+  }
+
+  .container {
+    max-width: 1200px;
+    background-color: var(--card-background);
+    border-radius: var(--border-radius);
+    padding: 2rem;
+  }
+
+  h1, .section-title {
+    font-family: 'Poppins', sans-serif;
+    color: var(--text-color);
+  }
+
+  .card {
+    background-color: var(--card-background);
+    border: 1px solid var(--input-border);
+    border-radius: var(--border-radius);
+  }
+
+  .card-header {
+    background-color: var(--input-background);
+    border-bottom: 1px solid var(--input-border);
+  }
+
+  dl dt {
+    color: var(--muted-text);
+  }
+
+  dl dd {
+    color: var(--text-color);
+  }
+
+  .btn-secondary, .btn-warning {
+    transition: var(--transition);
+  }
+
+  .btn-secondary:hover, .btn-warning:hover {
+    transform: translateY(-2px);
+  }
+
+  .btn-secondary {
+    background-color: var(--secondary-color);
+    border-color: var(--secondary-color);
+  }
+
+  .btn-warning {
+    background-color: var(--warning-color);
+    border-color: var(--warning-color);
+    color: #1f2937;
+  }
+
+  .img-thumbnail {
+    border-color: var(--input-border);
+  }
+
+  .alert-danger {
+    background-color: rgba(239, 68, 68, 0.2);
+    border-color: var(--danger-color);
+    color: var(--text-color);
+  }
+
+  .border {
+    border-color: var(--input-border) !important;
+  }
+</style>
+{% endblock %}

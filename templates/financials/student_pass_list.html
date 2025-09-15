@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Student Pass List{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="card shadow-lg border-0">
+        <div class="card-header bg-primary text-white text-center py-4">
+            <h1 class="fw-bold mb-0">Student Pass List</h1>
+            <p class="lead mb-0">View and manage student passes</p>
+        </div>
+        <div class="card-body p-4">
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{% if message.tags == 'success' %}success{% else %}danger{% endif %} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+            {% if student_passes %}
+                <div class="table-responsive">
+                    <table class="table table-striped table-dark">
+                        <thead>
+                            <tr>
+                                <th>Permit Number</th>
+                                <th>Student</th>
+                                <th>Term</th>
+                                <th>Academic Year</th>
+                                <th>Fees Cleared (%)</th>
+                                <th>Issued Date</th>
+                                <th>Valid</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for pass in student_passes %}
+                                <tr>
+                                    <td>{{ pass.permit_number }}</td>
+                                    <td>{{ pass.student.application.first_name }} {{ pass.student.application.last_name }}</td>
+                                    <td>{{ pass.get_term_display }}</td>
+                                    <td>{{ pass.academic_year }}</td>
+                                    <td>{{ pass.percentage_cleared }}</td>
+                                    <td>{{ pass.issued_date|date:"Y-m-d" }}</td>
+                                    <td>
+                                        {% if pass.is_valid %}
+                                            <span class="badge bg-success">Valid</span>
+                                        {% else %}
+                                            <span class="badge bg-danger">Invalid</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <a href="{% url 'financials:print_student_pass' pass.id %}" class="btn btn-sm btn-primary">Print</a>
+                                        {% if perms.financials.change_studentpass %}
+                                            <a href="{% url 'financials:issue_student_pass' pass.student.id %}" class="btn btn-sm btn-warning">Edit</a>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="alert alert-info">No student passes found.</div>
+            {% endif %}
+            {% if perms.financials.add_studentpass %}
+                <div class="mt-4">
+                    <a href="{% url 'financials:account_list' %}" class="btn btn-outline-secondary">Back to Accounts</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

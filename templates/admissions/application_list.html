@@ -1,0 +1,486 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Student Applications{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+  <h1 class="mb-4">Student Applications</h1>
+  {% with perms=user.get_all_permissions %}
+    {% if 'admissions.view_studentapplication' in perms %}
+      {% if applications %}
+        <div class="table-responsive">
+          <table class="table table-striped">
+            <thead>
+              <tr>
+                <th>First Name</th>
+                <th>Last Name</th>
+                <th>Application Date</th>
+                <th>Level</th>
+                <th>Status</th>
+                <th>Admission Number</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for application in applications %}
+                <tr>
+                  <td>{{ application.first_name }}</td>
+                  <td>{{ application.last_name }}</td>
+                  <td>{{ application.created_at|date:"Y-m-d" }}</td>
+                  <td>{{ application.get_level_display }}</td>
+                  <td>
+                    {% if application.status == 'approved' %}
+                      <span class="badge bg-success">Approved</span>
+                    {% elif application.status == 'pending' %}
+                      <span class="badge bg-warning">Pending</span>
+                    {% elif application.status == 'rejected' %}
+                      <span class="badge bg-danger">Rejected</span>
+                    {% endif %}
+                  </td>
+                  <td>{{ application.admission_number|default:"N/A" }}</td>
+                  <td>
+                    {% if 'admissions.view_studentapplication' in perms %}
+                      <button class="btn btn-info btn-sm view-details-btn" data-id="{{ application.pk }}">View Details</button>
+                    {% endif %}
+                    {% if 'admissions.change_studentapplication' in perms %}
+                      {% if application.status == 'pending' %}
+                        <form action="{% url 'admissions:application_approve' application.pk %}" method="post" class="d-inline approve-form">
+                          {% csrf_token %}
+                          <button type="submit" class="btn btn-success btn-sm">Approve</button>
+                        </form>
+                        <form action="{% url 'admissions:application_reject' application.pk %}" method="post" class="d-inline reject-form">
+                          {% csrf_token %}
+                          <button type="submit" class="btn btn-danger btn-sm">Reject</button>
+                        </form>
+                      {% else %}
+                        <a href="{% url 'admissions:application_update' application.pk %}" class="btn btn-warning btn-sm">Update</a>
+                      {% endif %}
+                    {% endif %}
+                  </td>
+                </tr>
+              {% empty %}
+                <tr><td colspan="7" class="text-center">No applications found.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="text-muted">No applications found.</p>
+      {% endif %}
+      {% if 'admissions.add_studentapplication' in perms %}
+        <div class="mt-4">
+          <a href="{% url 'admissions:application_create' %}" class="btn btn-primary">Add Application</a>
+        </div>
+      {% endif %}
+    {% else %}
+      <div class="alert alert-danger">You do not have permission to view student applications.</div>
+    {% endif %}
+  {% endwith %}
+
+  <!-- Modal for Viewing Details -->
+  <div class="modal fade" id="detailsModal" tabindex="-1" aria-labelledby="detailsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="detailsModalLabel">Application Details</h5>
+          <button type="button" class="btn-close" data-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <h6>Personal Details</h6>
+          <div id="personal-details" class="mb-4"></div>
+          
+          <h6>Parent/Guardian Details</h6>
+          <div id="parent-details" class="mb-4"></div>
+          
+          <h6>Subjects/Combination</h6>
+          <div id="subject-details"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+  <!-- Use Bootstrap 4 JS (already included in base.html) instead of Bootstrap 5 -->
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      // Handle Approve and Reject form submissions
+      const forms = document.querySelectorAll('.approve-form, .reject-form');
+      forms.forEach(form => {
+        form.addEventListener('submit', function(event) {
+          event.preventDefault();
+          const action = form.classList.contains('approve-form') ? 'approve' : 'reject';
+          if (confirm(`Are you sure you want to ${action} this application?`)) {
+            fetch(form.action, {
+              method: 'POST',
+              headers: {
+                'X-CSRFToken': form.querySelector('[name=csrfmiddlewaretoken]').value,
+              },
+              body: new FormData(form),
+            })
+              .then(response => response.json())
+              .then(data => {
+                if (data.success) {
+                  alert(data.message);
+                  window.location.reload();
+                } else {
+                  alert('Error: ' + data.message);
+                }
+              })
+              .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred. Please try again.');
+              });
+          }
+        });
+      });
+
+      // Handle View Details button
+      const viewDetailsButtons = document.querySelectorAll('.view-details-btn');
+      const detailsModal = $('#detailsModal'); // Use jQuery for Bootstrap 4 modal
+      const personalDetails = document.getElementById('personal-details');
+      const parentDetails = document.getElementById('parent-details');
+      const subjectDetails = document.getElementById('subject-details');
+
+      viewDetailsButtons.forEach(button => {
+        button.addEventListener('click', function() {
+          const applicationId = this.getAttribute('data-id');
+          
+          fetch(`/admissions/details/${applicationId}/`, {
+            method: 'GET',
+            headers: {
+              'X-Requested-With': 'XMLHttpRequest',
+            },
+          })
+            .then(response => response.json())
+            .then(data => {
+              console.log('JSON Response:', data); // Debug JSON response
+              if (data.success) {
+                // Populate Personal Details
+                personalDetails.innerHTML = `
+                  <p><strong>First Name:</strong> ${data.personal.first_name}</p>
+                  <p><strong>Last Name:</strong> ${data.personal.last_name}</p>
+                  <p><strong>Date of Birth:</strong> ${data.personal.date_of_birth}</p>
+                  <p><strong>Gender:</strong> ${data.personal.gender_display}</p>
+                  <p><strong>Level:</strong> ${data.personal.level_display}</p>
+                  <p><strong>Class Applying:</strong> ${data.personal.class_applying_display}</p>
+                  <p><strong>Former School:</strong> ${data.personal.former_school}</p>
+                  <p><strong>Place of Residence:</strong> ${data.personal.place_of_residence}</p>
+                  <p><strong>Place of Origin:</strong> ${data.personal.place_of_origin}</p>
+                  <p><strong>District:</strong> ${data.personal.district}</p>
+                  <p><strong>County:</strong> ${data.personal.county}</p>
+                  <p><strong>Sub County:</strong> ${data.personal.sub_county}</p>
+                  <p><strong>Village:</strong> ${data.personal.village}</p>
+                  <p><strong>Chronic Disease:</strong> ${data.personal.chronic_disease || 'None'}</p>
+                  <p><strong>Status:</strong> ${data.personal.status_display}</p>
+                  <p><strong>Admission Number:</strong> ${data.personal.admission_number || 'N/A'}</p>
+                  <p><strong>Created At:</strong> ${data.personal.created_at}</p>
+                  <p><strong>Approved By:</strong> ${data.personal.approved_by || 'N/A'}</p>
+                  <p><strong>Rejected By:</strong> ${data.personal.rejected_by || 'N/A'}</p>
+                `;
+
+                // Populate Parent Details
+                if (data.parents && data.parents.length > 0) {
+                  parentDetails.innerHTML = data.parents.map((parent, index) => `
+                    <div class="border rounded p-3 mb-2">
+                      <p><strong>Name:</strong> ${parent.parent_first_name || 'N/A'} ${parent.parent_last_name || 'N/A'} (Debug: Parent ${index + 1})</p>
+                      <p><strong>Relation:</strong> ${parent.relation || 'N/A'}</p>
+                      <p><strong>Contact Number:</strong> ${parent.contact_number || 'N/A'}</p>
+                      <p><strong>Occupation:</strong> ${parent.occupation || 'N/A'}</p>
+                      <p><strong>Email:</strong> ${parent.email || 'N/A'}</p>
+                    </div>
+                  `).join('');
+                } else {
+                  parentDetails.innerHTML = '<p>No parent/guardian details available.</p>';
+                }
+
+                // Populate Subjects/Combination
+                if (data.personal.level === 'O') {
+                  const compulsorySubjects = data.subjects.filter(s => s.is_compulsory).map(s => s.name).join(', ');
+                  const optionalSubjects = data.subjects.filter(s => !s.is_compulsory).map(s => s.name).join(', ');
+                  subjectDetails.innerHTML = `
+                    <p><strong>Compulsory Subjects:</strong> ${compulsorySubjects || 'None'}</p>
+                    <p><strong>Optional Subjects:</strong> ${optionalSubjects || 'None'}</p>
+                  `;
+                } else {
+                  subjectDetails.innerHTML = `
+                    <p><strong>Combination:</strong> ${data.combination.name || 'N/A'}</p>
+                    <p><strong>Subjects:</strong> ${data.combination.subjects.join(', ') || 'None'}</p>
+                  `;
+                }
+
+                detailsModal.modal('show'); // Use Bootstrap 4 modal method
+              } else {
+                alert('Error: ' + data.message);
+              }
+            })
+            .catch(error => {
+              console.error('Error:', error);
+              alert('An error occurred while fetching details.');
+            });
+        });
+      });
+    });
+  </script>
+{% endblock %}
+
+{% block extra_css %}
+  <style>
+    /* Use variables from base.html for theme consistency */
+    .container {
+      background: var(--glass-bg);
+      backdrop-filter: blur(10px);
+      border-radius: 10px;
+      padding: 2rem;
+      box-shadow: var(--shadow);
+      color: var(--text-light);
+    }
+
+    h1 {
+      font-family: 'Arial', sans-serif;
+      color: var(--text-white);
+      font-weight: 600;
+    }
+
+    /* Table Styling */
+    .table {
+      background: transparent;
+      color: var(--text-light);
+      border-collapse: separate;
+      border-spacing: 0 8px;
+    }
+
+    .table th, .table td {
+      border: none;
+      padding: 1rem;
+      vertical-align: middle;
+    }
+
+    .table thead th {
+      background: var(--primary-blue);
+      color: var(--text-white);
+      font-weight: 500;
+      text-transform: uppercase;
+      font-size: 0.9rem;
+      border-bottom: 2px solid var(--hover-blue);
+    }
+
+    .table tbody tr {
+      background: rgba(255, 255, 255, 0.05);
+      transition: all 0.3s ease;
+    }
+
+    .table tbody tr:hover {
+      background: rgba(255, 255, 255, 0.1);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .table-striped tbody tr:nth-of-type(odd) {
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    /* Badges */
+    .badge.bg-success {
+      background-color: #10b981 !important;
+      color: #ffffff;
+    }
+
+    .badge.bg-warning {
+      background-color: #f59e0b !important;
+      color: #ffffff;
+    }
+
+    .badge.bg-danger {
+      background-color: #ef4444 !important;
+      color: #ffffff;
+    }
+
+    /* Buttons */
+    .btn {
+      border-radius: 5px;
+      transition: all 0.3s ease;
+    }
+
+    .btn-info {
+      background-color: var(--primary-blue);
+      border-color: var(--primary-blue);
+      color: var(--text-white);
+    }
+
+    .btn-info:hover {
+      background-color: var(--hover-blue);
+      border-color: var(--hover-blue);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .btn-success {
+      background-color: #10b981;
+      border-color: #10b981;
+      color: #ffffff;
+    }
+
+    .btn-success:hover {
+      background-color: #0a875f;
+      border-color: #0a875f;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .btn-danger {
+      background-color: #ef4444;
+      border-color: #ef4444;
+      color: #ffffff;
+    }
+
+    .btn-danger:hover {
+      background-color: #c13535;
+      border-color: #c13535;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .btn-warning {
+      background-color: #f59e0b;
+      border-color: #f59e0b;
+      color: #ffffff;
+    }
+
+    .btn-warning:hover {
+      background-color: #d97706;
+      border-color: #d97706;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .btn-primary {
+      background-color: var(--primary-blue);
+      border-color: var(--primary-blue);
+      color: var(--text-white);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--hover-blue);
+      border-color: var(--hover-blue);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .btn-secondary {
+      background-color: #6c757d;
+      border-color: #6c757d;
+      color: #ffffff;
+    }
+
+    .btn-secondary:hover {
+      background-color: #5a6268;
+      border-color: #5a6268;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Modal Styling */
+    .modal-content {
+      background: var(--glass-bg);
+      backdrop-filter: blur(10px);
+      color: var(--text-light);
+      border: none;
+      box-shadow: var(--shadow);
+    }
+
+    .modal-header {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      background: transparent;
+    }
+
+    .modal-title {
+      color: var(--text-white);
+      font-family: 'Arial', sans-serif;
+      font-weight: 600;
+    }
+
+    .modal-footer {
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      background: transparent;
+    }
+
+    .modal-body h6 {
+      color: var(--text-white);
+      font-family: 'Arial', sans-serif;
+      font-weight: 500;
+      margin-bottom: 1rem;
+    }
+
+    .modal-body p {
+      margin-bottom: 0.5rem;
+      color: var(--text-light);
+    }
+
+    .modal-body .border {
+      border: 1px solid rgba(255, 255, 255, 0.1) !important;
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    /* Close Button */
+    .btn-close {
+      filter: invert(1) grayscale(100%) brightness(200%);
+      opacity: 0.8;
+    }
+
+    .btn-close:hover {
+      opacity: 1;
+    }
+
+    /* Text Colors */
+    .text-muted {
+      color: var(--text-light) !important;
+    }
+
+    /* Light Theme Adjustments */
+    .light-theme .container {
+      background: var(--glass-bg);
+      backdrop-filter: blur(10px);
+      color: var(--text-white);
+    }
+
+    .light-theme .table thead th {
+      background: #e5e7eb;
+      color: #1e3a8a;
+      border-bottom: 2px solid #3b82f6;
+    }
+
+    .light-theme .table tbody tr {
+      background: rgba(0, 0, 0, 0.05);
+    }
+
+    .light-theme .table tbody tr:hover {
+      background: rgba(0, 0, 0, 0.1);
+    }
+
+    .light-theme .table-striped tbody tr:nth-of-type(odd) {
+      background: rgba(0, 0, 0, 0.03);
+    }
+
+    .light-theme .modal-content {
+      background: var(--glass-bg);
+      backdrop-filter: blur(10px);
+      color: var(--text-white);
+    }
+
+    .light-theme .modal-header,
+    .light-theme .modal-footer {
+      border-color: rgba(0, 0, 0, 0.1);
+    }
+
+    .light-theme .modal-body .border {
+      border: 1px solid rgba(0, 0, 0, 0.1) !important;
+      background: rgba(0, 0, 0, 0.05);
+    }
+  </style>
+{% endblock %}

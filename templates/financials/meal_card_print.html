@@ -1,0 +1,187 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meal Card - {{ meal_card.card_number }}</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 10px;
+            background-color: #f4f6f8;
+        }
+        .meal-card {
+            width: 2.5in;
+            height: 2.5in;
+            margin: 0 auto;
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 6px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+            font-size: 8px;
+            line-height: 1.2;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 4px;
+        }
+        .header img {
+            max-width: 30px;
+            margin-bottom: 3px;
+        }
+        .header h1 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 10px;
+            font-weight: 600;
+            margin: 0;
+            color: #1e40af;
+        }
+        .header p {
+            font-size: 6px;
+            color: #64748b;
+            margin: 1px 0;
+        }
+        .student-details {
+            margin-bottom: 4px;
+        }
+        .student-details p {
+            margin: 1px 0;
+            font-size: 7px;
+        }
+        .student-details p strong {
+            font-weight: 600;
+            color: #1e293b;
+        }
+        .meal-grid {
+            margin-bottom: 4px;
+        }
+        .days-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 6px;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 2px;
+            text-align: center;
+        }
+        .days-header span {
+            width: 14.28%; /* 100% / 7 days */
+            text-transform: uppercase;
+        }
+        .meal-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 2px;
+        }
+        .meal-row-label {
+            font-size: 6px;
+            font-weight: 600;
+            color: #1e293b;
+            width: 20px;
+            line-height: 8px;
+        }
+        .meal-boxes {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+        }
+        .meal-box {
+            width: 8px;
+            height: 8px;
+            border: 1px solid #64748b;
+            background-color: #f1f5f9;
+        }
+        .footer {
+            text-align: center;
+            font-size: 6px;
+            color: #64748b;
+        }
+        .footer p {
+            margin: 1px 0;
+        }
+        @media print {
+            body {
+                background-color: white;
+                padding: 0;
+            }
+            .meal-card {
+                border: none;
+                box-shadow: none;
+                margin: 0;
+            }
+            .no-print {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="meal-card">
+        <div class="header">
+            <img src="{% static 'images/school_logo.png' %}" alt="School Logo">
+            <h1>LCK School</h1>
+            <p>P.O. Box 123, Kampala, Uganda</p>
+            <p>Meal Card - T{{ meal_card.term }} {{ meal_card.academic_year }}</p>
+        </div>
+        <div class="student-details">
+            <p><strong>Card No:</strong> {{ meal_card.card_number }}</p>
+            <p><strong>Name:</strong> {{ student.application.first_name }} {{ student.application.last_name }}</p>
+            <p><strong>Adm No:</strong> {{ student.application.admission_number }}</p>
+            <p><strong>Level:</strong> {{ application.get_level_display }}</p>
+            <p><strong>Class:</strong> {{ class_level }} {% if stream != 'N/A' %}{{ stream }}{% endif %}</p>
+            <p><strong>Issued:</strong> {{ meal_card.issued_date|date:"Y-m-d" }}</p>
+        </div>
+        <div class="meal-grid">
+            <div class="days-header">
+                <span>Mon</span>
+                <span>Tue</span>
+                <span>Wed</span>
+                <span>Thu</span>
+                <span>Fri</span>
+                <span>Sat</span>
+                <span>Sun</span>
+            </div>
+            <div class="meal-row">
+                <div class="meal-row-label">Lunch</div>
+                <div class="meal-boxes">
+                    <span class="meal-box"></span>
+                    <span class="meal-box"></span>
+                    <span class="meal-box"></span>
+                    <span class="meal-box"></span>
+                    <span class="meal-box"></span>
+                    <span class="meal-box"></span>
+                    <span class="meal-box"></span>
+                </div>
+            </div>
+            <div class="meal-row">
+                <div class="meal-row-label">Supper</div>
+                <div class="meal-boxes">
+                    <span class="meal-box"></span>
+                    <span class="meal-box"></span>
+                    <span class="meal-box"></span>
+                    <span class="meal-box"></span>
+                    <span class="meal-box"></span>
+                    <span class="meal-box"></span>
+                    <span class="meal-box"></span>
+                </div>
+            </div>
+        </div>
+        <div class="footer">
+            <p>Valid for Term {{ meal_card.term }} {{ meal_card.academic_year }}.</p>
+            <p>Present at dining hall.</p>
+        </div>
+    </div>
+    <div class="text-center mt-2 no-print">
+        <button onclick="window.print()" class="btn btn-primary btn-sm">Print Meal Card</button>
+        <a href="{% url 'financials:meal_card_list' %}" class="btn btn-outline-secondary btn-sm">Back to List</a>
+    </div>
+</body>
+</html>

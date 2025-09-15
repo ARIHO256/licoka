@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+
+{% block title %}Approve Boarding{% endblock %}
+
+{% block content %}
+  <h1>Approve Boarding for {{ student }}</h1>
+  {% if user.has_perm 'boarding.change_boardingapproval' %}
+    {% if form.errors %}
+      <div class="alert alert-danger">
+        Please correct the errors below.
+      </div>
+    {% endif %}
+    <form method="post" class="needs-validation" novalidate>
+      {% csrf_token %}
+      {% for field in form %}
+        <div class="form-group">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}
+            <div class="invalid-feedback">{{ field.errors|join:", " }}</div>
+          {% endif %}
+          {% if field.help_text %}
+            <small class="form-text text-muted">{{ field.help_text }}</small>
+          {% endif %}
+        </div>
+      {% endfor %}
+      <button type="submit" class="btn btn-success">Save Approval</button>
+      <a href="{% url 'boarding:approval_list' %}" class="btn btn-secondary">Cancel</a>
+    </form>
+  {% else %}
+    <div class="alert alert-danger">You do not have permission to approve boarding.</div>
+  {% endif %}
+{% endblock %}
+
+{% block extra_js %}
+  <script>
+    // Bootstrap form validation
+    (function() {
+      'use strict';
+      window.addEventListener('load', function() {
+        var forms = document.getElementsByClassName('needs-validation');
+        Array.prototype.filter.call(forms, function(form) {
+          form.addEventListener('submit', function(event) {
+            if (form.checkValidity() === false) {
+              event.preventDefault();
+              event.stopPropagation();
+            }
+            form.classList.add('was-validated');
+          }, false);
+        });
+      }, false);
+    })();
+  </script>
+{% endblock %}

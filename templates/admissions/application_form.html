@@ -1,0 +1,821 @@
+<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+{% load static %}
+
+{% block content %}
+<div class="container py-5">
+  <!-- Theme Toggle Button -->
+  <div class="theme-toggle mb-4 text-end">
+    <button id="theme-toggle" class="btn btn-theme-toggle" aria-label="Toggle theme">
+      <i class="fas fa-adjust"></i>
+    </button>
+  </div>
+
+  <!-- Header with Animated Gradient -->
+  <h1 class="main-title mb-5 text-center animate-gradient">Student Application Form</h1>
+
+  <!-- Progress Indicator -->
+  <div class="progress mb-4" role="progressbar" aria-label="Form completion progress" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+    <div class="progress-bar progress-bar-striped progress-bar-animated bg-primary" style="width: 0%"></div>
+  </div>
+
+  <form method="post" enctype="multipart/form-data" class="needs-validation futuristic-form" novalidate>
+    {% csrf_token %}
+    
+    <!-- Student Personal Details -->
+    <div class="card mb-4 shadow-lg futuristic-card" data-aos="fade-up">
+      <div class="card-header">
+        <h3 class="section-title mb-0">Student Personal Details</h3>
+      </div>
+      <div class="card-body">
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label for="{{ form.first_name.id_for_label }}" class="form-label">First Name</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="fas fa-user"></i></span>
+              {{ form.first_name }}
+            </div>
+            {% if form.first_name.errors %}
+              <div class="invalid-feedback d-block">{{ form.first_name.errors|join:", " }}</div>
+            {% endif %}
+          </div>
+          <div class="col-md-6 mb-3">
+            <label for="{{ form.last_name.id_for_label }}" class="form-label">Last Name</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="fas fa-user"></i></span>
+              {{ form.last_name }}
+            </div>
+            {% if form.last_name.errors %}
+              <div class="invalid-feedback d-block">{{ form.last_name.errors|join:", " }}</div>
+            {% endif %}
+          </div>
+          <div class="col-md-6 mb-3">
+            <label for="{{ form.date_of_birth.id_for_label }}" class="form-label">Date of Birth</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="fas fa-calendar-alt"></i></span>
+              {{ form.date_of_birth }}
+            </div>
+            {% if form.date_of_birth.errors %}
+              <div class="invalid-feedback d-block">{{ form.date_of_birth.errors|join:", " }}</div>
+            {% endif %}
+          </div>
+          <div class="col-md-6 mb-3">
+            <label for="{{ form.gender.id_for_label }}" class="form-label">Gender</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="fas fa-venus-mars"></i></span>
+              {{ form.gender }}
+            </div>
+            {% if form.gender.errors %}
+              <div class="invalid-feedback d-block">{{ form.gender.errors|join:", " }}</div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Academic Details -->
+    <div class="card mb-4 shadow-lg futuristic-card" data-aos="fade-up" data-aos-delay="100">
+      <div class="card-header">
+        <h3 class="section-title mb-0">Academic Details</h3>
+      </div>
+      <div class="card-body">
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label for="{{ form.level.id_for_label }}" class="form-label">Level</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="fas fa-graduation-cap"></i></span>
+              {{ form.level }}
+            </div>
+            {% if form.level.errors %}
+              <div class="invalid-feedback d-block">{{ form.level.errors|join:", " }}</div>
+            {% endif %}
+          </div>
+          <div class="col-md-6 mb-3">
+            <label for="{{ form.class_applying.id_for_label }}" class="form-label">Class Applying</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="fas fa-chalkboard"></i></span>
+              {{ form.class_applying }}
+            </div>
+            {% if form.class_applying.errors %}
+              <div class="invalid-feedback d-block">{{ form.class_applying.errors|join:", " }}</div>
+            {% endif %}
+          </div>
+          <div class="col-md-12 mb-3" id="optional_subjects_field" style="display: none;">
+            <label class="form-label">Optional Subjects (Select up to 3)</label>
+            {{ form.optional_subjects }}
+            {% if form.optional_subjects.errors %}
+              <div class="invalid-feedback d-block">{{ form.optional_subjects.errors|join:", " }}</div>
+            {% endif %}
+          </div>
+          <div class="col-md-12 mb-3" id="combination_field" style="display: none;">
+            <label for="{{ form.combination.id_for_label }}" class="form-label">A Level Combination</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="fas fa-book"></i></span>
+              {{ form.combination }}
+            </div>
+            {% if form.combination.errors %}
+              <div class="invalid-feedback d-block">{{ form.combination.errors|join:", " }}</div>
+            {% endif %}
+          </div>
+          <div class="col-md-12 mb-3">
+            <label for="{{ form.former_school.id_for_label }}" class="form-label">Former School</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="fas fa-school"></i></span>
+              {{ form.former_school }}
+            </div>
+            {% if form.former_school.errors %}
+              <div class="invalid-feedback d-block">{{ form.former_school.errors|join:", " }}</div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Residence Details -->
+    <div class="card mb-4 shadow-lg futuristic-card" data-aos="fade-up" data-aos-delay="200">
+      <div class="card-header">
+        <h3 class="section-title mb-0">Residence Details</h3>
+      </div>
+      <div class="card-body">
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label for="{{ form.place_of_residence.id_for_label }}" class="form-label">Place of Residence</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="fas fa-home"></i></span>
+              {{ form.place_of_residence }}
+            </div>
+            {% if form.place_of_residence.errors %}
+              <div class="invalid-feedback d-block">{{ form.place_of_residence.errors|join:", " }}</div>
+            {% endif %}
+          </div>
+          <div class="col-md-6 mb-3">
+            <label for="{{ form.place_of_origin.id_for_label }}" class="form-label">Place of Origin</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="fas fa-map-marker-alt"></i></span>
+              {{ form.place_of_origin }}
+            </div>
+            {% if form.place_of_origin.errors %}
+              <div class="invalid-feedback d-block">{{ form.place_of_origin.errors|join:", " }}</div>
+            {% endif %}
+          </div>
+          <div class="col-md-6 mb-3">
+            <label for="{{ form.district.id_for_label }}" class="form-label">District</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="fas fa-city"></i></span>
+              {{ form.district }}
+            </div>
+            {% if form.district.errors %}
+              <div class="invalid-feedback d-block">{{ form.district.errors|join:", " }}</div>
+            {% endif %}
+          </div>
+          <div class="col-md-6 mb-3">
+            <label for="{{ form.county.id_for_label }}" class="form-label">County</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="fas fa-map"></i></span>
+              {{ form.county }}
+            </div>
+            {% if form.county.errors %}
+              <div class="invalid-feedback d-block">{{ form.county.errors|join:", " }}</div>
+            {% endif %}
+          </div>
+          <div class="col-md-6 mb-3">
+            <label for="{{ form.sub_county.id_for_label }}" class="form-label">Sub County</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="fas fa-map-pin"></i></span>
+              {{ form.sub_county }}
+            </div>
+            {% if form.sub_county.errors %}
+              <div class="invalid-feedback d-block">{{ form.sub_county.errors|join:", " }}</div>
+            {% endif %}
+          </div>
+          <div class="col-md-6 mb-3">
+            <label for="{{ form.village.id_for_label }}" class="form-label">Village</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="fas fa-home"></i></span>
+              {{ form.village }}
+            </div>
+            {% if form.village.errors %}
+              <div class="invalid-feedback d-block">{{ form.village.errors|join:", " }}</div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Health Details -->
+    <div class="card mb-4 shadow-lg futuristic-card" data-aos="fade-up" data-aos-delay="300">
+      <div class="card-header">
+        <h3 class="section-title mb-0">Health Details</h3>
+      </div>
+      <div class="card-body">
+        <div class="mb-3">
+          <label for="{{ form.chronic_disease.id_for_label }}" class="form-label">Chronic Disease (if any)</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="fas fa-heartbeat"></i></span>
+            {{ form.chronic_disease }}
+          </div>
+          {% if form.chronic_disease.errors %}
+            <div class="invalid-feedback d-block">{{ form.chronic_disease.errors|join:", " }}</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Parent/Guardian Details -->
+    <div class="card mb-4 shadow-lg futuristic-card" data-aos="fade-up" data-aos-delay="400">
+      <div class="card-header">
+        <h3 class="section-title mb-0">Parent/Guardian Details</h3>
+      </div>
+      <div class="card-body">
+        {{ parent_formset.management_form }}
+        <div id="parent-formset-container">
+          {% for form in parent_formset %}
+            <div class="parent-formset border rounded p-3 mb-3 futuristic-panel" data-aos="fade-up">
+              {% for hidden in form.hidden_fields %}
+                {{ hidden }}
+              {% endfor %}
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <label for="{{ form.parent_first_name.id_for_label }}" class="form-label">Parent First Name</label>
+                  <div class="input-group">
+                    <span class="input-group-text"><i class="fas fa-user"></i></span>
+                    {{ form.parent_first_name }}
+                  </div>
+                  {% if form.parent_first_name.errors %}
+                    <div class="invalid-feedback d-block">{{ form.parent_first_name.errors|join:", " }}</div>
+                  {% endif %}
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label for="{{ form.parent_last_name.id_for_label }}" class="form-label">Parent Last Name</label>
+                  <div class="input-group">
+                    <span class="input-group-text"><i class="fas fa-user"></i></span>
+                    {{ form.parent_last_name }}
+                  </div>
+                  {% if form.parent_last_name.errors %}
+                    <div class="invalid-feedback d-block">{{ form.parent_last_name.errors|join:", " }}</div>
+                  {% endif %}
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label for="{{ form.relation.id_for_label }}" class="form-label">Relation</label>
+                  <div class="input-group">
+                    <span class="input-group-text"><i class="fas fa-users"></i></span>
+                    {{ form.relation }}
+                  </div>
+                  {% if form.relation.errors %}
+                    <div class="invalid-feedback d-block">{{ form.relation.errors|join:", " }}</div>
+                  {% endif %}
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label for="{{ form.contact_number.id_for_label }}" class="form-label">Contact Number</label>
+                  <div class="input-group">
+                    <span class="input-group-text"><i class="fas fa-phone"></i></span>
+                    {{ form.contact_number }}
+                  </div>
+                  {% if form.contact_number.errors %}
+                    <div class="invalid-feedback d-block">{{ form.contact_number.errors|join:", " }}</div>
+                  {% endif %}
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label for="{{ form.occupation.id_for_label }}" class="form-label">Occupation</label>
+                  <div class="input-group">
+                    <span class="input-group-text"><i class="fas fa-briefcase"></i></span>
+                    {{ form.occupation }}
+                  </div>
+                  {% if form.occupation.errors %}
+                    <div class="invalid-feedback d-block">{{ form.occupation.errors|join:", " }}</div>
+                  {% endif %}
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label for="{{ form.email.id_for_label }}" class="form-label">Email</label>
+                  <div class="input-group">
+                    <span class="input-group-text"><i class="fas fa-envelope"></i></span>
+                    {{ form.email }}
+                  </div>
+                  {% if form.email.errors %}
+                    <div class="invalid-feedback d-block">{{ form.email.errors|join:", " }}</div>
+                  {% endif %}
+                </div>
+                {% if form.DELETE %}
+                  <div class="col-md-12 mb-3">
+                    <div class="form-check">
+                      {{ form.DELETE }}
+                      <label class="form-check-label" for="{{ form.DELETE.id_for_label }}">Remove this parent</label>
+                    </div>
+                  </div>
+                {% endif %}
+              </div>
+              {% if form.non_field_errors %}
+                <div class="invalid-feedback d-block">{{ form.non_field_errors|join:", " }}</div>
+              {% endif %}
+            </div>
+          {% endfor %}
+        </div>
+        {% if parent_formset.non_form_errors %}
+          <div class="invalid-feedback d-block">{{ parent_formset.non_form_errors|join:", " }}</div>
+        {% endif %}
+        <button type="button" id="add-parent-form" class="btn btn-secondary mt-3"><i class="fas fa-plus"></i> Add Parent/Guardian</button>
+      </div>
+    </div>
+
+    <!-- Documents -->
+    <div class="card mb-4 shadow-lg futuristic-card" data-aos="fade-up" data-aos-delay="500">
+      <div class="card-header">
+        <h3 class="section-title mb-0">Documents</h3>
+      </div>
+      <div class="card-body">
+        <div class="row">
+          <div class="col-md-4 mb-3">
+            <label for="{{ form.photo.id_for_label }}" class="form-label">Photo</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="fas fa-image"></i></span>
+              {{ form.photo }}
+            </div>
+            {% if form.photo.errors %}
+              <div class="invalid-feedback d-block">{{ form.photo.errors|join:", " }}</div>
+            {% endif %}
+          </div>
+          <div class="col-md-4 mb-3">
+            <label for="{{ form.birth_certificate.id_for_label }}" class="form-label">Birth Certificate</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="fas fa-file-alt"></i></span>
+              {{ form.birth_certificate }}
+            </div>
+            {% if form.birth_certificate.errors %}
+              <div class="invalid-feedback d-block">{{ form.birth_certificate.errors|join:", " }}</div>
+            {% endif %}
+          </div>
+          <div class="col-md-4 mb-3">
+            <label for="{{ form.pass_slip.id_for_label }}" class="form-label">Pass Slip</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="fas fa-file-alt"></i></span>
+              {{ form.pass_slip }}
+            </div>
+            {% if form.pass_slip.errors %}
+              <div class="invalid-feedback d-block">{{ form.pass_slip.errors|join:", " }}</div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Non-field Errors -->
+    {% if form.non_field_errors %}
+      <div class="alert alert-danger futuristic-alert" role="alert">
+        {{ form.non_field_errors|join:", " }}
+      </div>
+    {% endif %}
+
+    <!-- Submit Button -->
+    <div class="text-end mt-4">
+      <button type="submit" class="btn btn-primary futuristic-btn"><i class="fas fa-paper-plane"></i> Submit Application</button>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tippy.js@6.3.7/dist/tippy-bundle.umd.min.js"></script>
+<script>
+  // Initialize AOS
+  AOS.init({ duration: 800, once: true });
+
+  // Bootstrap form validation
+  (function () {
+    'use strict';
+    const forms = document.querySelectorAll('.needs-validation');
+    Array.from(forms).forEach(form => {
+      form.addEventListener('submit', event => {
+        if (!form.checkValidity()) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+        form.classList.add('was-validated');
+      }, false);
+    });
+  })();
+
+  // Progress Indicator
+  document.addEventListener('DOMContentLoaded', function () {
+    const form = document.querySelector('.futuristic-form');
+    const inputs = form.querySelectorAll('input, select');
+    const progressBar = form.querySelector('.progress-bar');
+    const totalFields = inputs.length;
+    
+    function updateProgress() {
+      const filledFields = Array.from(inputs).filter(input => input.value).length;
+      const percentage = (filledFields / totalFields) * 100;
+      progressBar.style.width = `${percentage}%`;
+      progressBar.setAttribute('aria-valuenow', percentage);
+    }
+    
+    inputs.forEach(input => {
+      input.addEventListener('input', updateProgress);
+    });
+    updateProgress();
+  });
+
+  // Dynamic class and subject/combination fields
+  document.addEventListener('DOMContentLoaded', function () {
+    const levelSelect = document.getElementById('id_level');
+    const classSelect = document.getElementById('id_class_applying');
+    const optionalSubjectsField = document.getElementById('optional_subjects_field');
+    const combinationField = document.getElementById('combination_field');
+
+    function updateFields() {
+      const level = levelSelect.value;
+      optionalSubjectsField.style.display = level === 'O' ? 'block' : 'none';
+      combinationField.style.display = level === 'A' ? 'block' : 'none';
+
+      // Fetch classes
+      fetch(`/admissions/get_classes/?level=${level}`)
+        .then(response => response.json())
+        .then(data => {
+          classSelect.innerHTML = '<option value="">Select a class</option>';
+          data.classes.forEach(cls => {
+            const option = document.createElement('option');
+            option.value = cls[0];
+            option.textContent = cls[1];
+            classSelect.appendChild(option);
+          });
+        });
+
+      // Fetch subjects or combinations
+      fetch(`/admissions/get_subjects/?level=${level}`)
+        .then(response => response.json())
+        .then(data => {
+          if (level === 'O') {
+            const optionalSubjects = document.getElementById('id_optional_subjects');
+            optionalSubjects.innerHTML = '';
+            data.subjects.forEach(subject => {
+              const div = document.createElement('div');
+              div.className = 'form-check futuristic-check';
+              div.innerHTML = `
+                <input type="checkbox" class="form-check-input" name="optional_subjects" id="id_optional_subjects_${subject.id}" value="${subject.id}">
+                <label class="form-check-label" for="id_optional_subjects_${subject.id}">${subject.name}</label>
+              `;
+              optionalSubjects.appendChild(div);
+            });
+          } else {
+            const combinationSelect = document.getElementById('id_combination');
+            combinationSelect.innerHTML = '<option value="">Select a combination</option>';
+            data.combinations.forEach(comb => {
+              const option = document.createElement('option');
+              option.value = comb.id;
+              option.textContent = comb.name;
+              combinationSelect.appendChild(option);
+            });
+          }
+        });
+    }
+
+    levelSelect.addEventListener('change', updateFields);
+    updateFields();
+  });
+
+  // Dynamic Parent Formset
+  document.addEventListener('DOMContentLoaded', function () {
+    const container = document.getElementById('parent-formset-container');
+    const addButton = document.getElementById('add-parent-form');
+    const totalForms = document.getElementById('id_parent_details-TOTAL_FORMS');
+    let formCount = parseInt(totalForms.value);
+
+    addButton.addEventListener('click', function () {
+      if (formCount >= 3) {
+        alert('Maximum of 3 parent/guardian entries allowed.');
+        return;
+      }
+
+      const formTemplate = container.querySelector('.parent-formset').cloneNode(true);
+      formTemplate.querySelectorAll('input, select').forEach(input => {
+        input.value = '';
+        const name = input.name.replace(/-\d+-/, `-${formCount}-`);
+        const id = input.id.replace(/-\d+-/, `-${formCount}-`);
+        input.name = name;
+        input.id = id;
+        if (input.type === 'checkbox') {
+          input.checked = false;
+        }
+      });
+      formTemplate.querySelectorAll('label').forEach(label => {
+        const forAttr = label.getAttribute('for').replace(/-\d+-/, `-${formCount}-`);
+        label.setAttribute('for', forAttr);
+      });
+      container.appendChild(formTemplate);
+      formCount++;
+      totalForms.value = formCount;
+
+      // Reinitialize AOS for new form
+      AOS.refresh();
+    });
+  });
+
+  // Theme Toggle
+  document.addEventListener('DOMContentLoaded', function () {
+    const toggleButton = document.getElementById('theme-toggle');
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    document.body.classList.toggle('black-theme', prefersDark);
+
+    toggleButton.addEventListener('click', function () {
+      document.body.classList.toggle('black-theme');
+      localStorage.setItem('theme', document.body.classList.contains('black-theme') ? 'black' : 'default');
+    });
+
+    // Load saved theme
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme) {
+      document.body.classList.toggle('black-theme', savedTheme === 'black');
+    }
+  });
+
+  // Tooltips
+  tippy('.form-label', {
+    content: reference => reference.textContent + ' (Required)',
+    theme: 'futuristic',
+    animation: 'scale',
+  });
+</script>
+{% endblock %}
+
+{% block extra_css %}
+<link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* Black Theme */
+    --primary-color: #00ddeb; /* Neon cyan for highlights */
+    --primary-hover: #00b7c2;
+    --secondary-color: #a1a1aa; /* Light gray for secondary elements */
+    --background-color: #0a0a0a; /* Deep black background */
+    --card-background: rgba(20, 20, 20, 0.8); /* Darker card background */
+    --text-color: #e0e0e0; /* Light gray text for readability */
+    --muted-text: #808080; /* Muted gray for secondary text */
+    --input-background: rgba(40, 40, 40, 0.9); /* Dark input fields */
+    --input-border: #505050; /* Subtle gray borders */
+    --accent-color: #ff0066; /* Neon pink for accents */
+    --success-color: #22d3ee; /* Cyan for success states */
+    --danger-color: #ff3366; /* Red for errors */
+    --border-radius: 1rem;
+    --transition: all 0.3s ease;
+    --glass-bg: rgba(255, 255, 255, 0.05); /* Subtle glass effect */
+    --glass-blur: blur(10px);
+    --neon-glow: 0 0 10px var(--primary-color), 0 0 20px var(--primary-color);
+  }
+
+  .black-theme {
+    /* Reinforce black theme variables */
+    --background-color: #0a0a0a;
+    --card-background: rgba(20, 20, 20, 0.8);
+    --input-background: rgba(40, 40, 40, 0.9);
+    --text-color: #e0e0e0;
+  }
+
+  body {
+    background: linear-gradient(135deg, var(--background-color), #1c1c1c);
+    color: var(--text-color);
+    font-family: 'Poppins', sans-serif;
+    transition: var(--transition);
+    overflow-x: hidden;
+  }
+
+  .container {
+    max-width: 1400px;
+    padding: 2rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Main Title Animation */
+  .main-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 2.5rem;
+    font-weight: 700;
+    background: linear-gradient(45deg, var(--primary-color), var(--accent-color));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-shadow: var(--neon-glow);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+  }
+
+  /* Futuristic Card */
+  .futuristic-card {
+    background: var(--card-background);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: var(--border-radius);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3), inset 0 0 10px rgba(255, 255, 255, 0.05);
+    transition: transform 0.5s ease, box-shadow 0.5s ease;
+  }
+
+  .futuristic-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 12px 48px rgba(0, 0, 0, 0.4), var(--neon-glow);
+  }
+
+  .card-header {
+    background: linear-gradient(90deg, var(--input-background), transparent);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    padding: 1rem 1.5rem;
+  }
+
+  .section-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.5rem;
+    color: var(--primary-color);
+    text-shadow: 0 0 5px var(--primary-color);
+  }
+
+  /* Form Elements */
+  .form-label {
+    font-weight: 500;
+    color: var(--text-color);
+    transition: color 0.3s ease;
+  }
+
+  .form-control, .form-select {
+    background: var(--input-background);
+    border: 1px solid var(--input-border);
+    color: var(--text-color);
+    border-radius: 0.5rem;
+    padding: 0.75rem;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .form-control:focus, .form-select:focus {
+    border-color: var(--primary-color);
+    box-shadow: var(--neon-glow);
+    background: var(--input-background);
+  }
+
+  .input-group-text {
+    background: var(--glass-bg);
+    border: 1px solid var(--input-border);
+    color: var(--muted-text);
+    transition: var(--transition);
+  }
+
+  .input-group:hover .input-group-text {
+    color: var(--primary-color);
+    box-shadow: var(--neon-glow);
+  }
+
+  .form-check-input {
+    background: var(--input-background);
+    border: 1px solid var(--input-border);
+    transition: var(--transition);
+  }
+
+  .form-check-input:checked {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+    box-shadow: var(--neon-glow);
+  }
+
+  .futuristic-check label {
+    color: var(--text-color);
+    transition: color 0.3s ease;
+  }
+
+  .futuristic-check input:checked + label {
+    color: var(--primary-color);
+    text-shadow: 0 0 5px var(--primary-color);
+  }
+
+  /* Buttons */
+  .futuristic-btn, .btn-primary, .btn-secondary {
+    background: linear-gradient(45deg, var(--primary-color), var(--accent-color));
+    border: none;
+    border-radius: 2rem;
+    padding: 0.75rem 1.5rem;
+    color: #fff;
+    font-weight: 600;
+    text-transform: uppercase;
+    box-shadow: var(--neon-glow);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .futuristic-btn:hover, .btn-primary:hover, .btn-secondary:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 0 20px var(--primary-color), 0 0 30px var(--accent-color);
+  }
+
+  .btn-theme-toggle {
+    background: var(--glass-bg);
+    border: 1px solid var(--input-border);
+    border-radius: 50%;
+    padding: 0.5rem;
+    color: var(--primary-color);
+    box-shadow: var(--neon-glow);
+  }
+
+  .btn-theme-toggle:hover {
+    background: var(--primary-color);
+    color: #fff;
+    box-shadow: 0 0 15px var(--primary-color);
+  }
+
+  /* Parent Formset */
+  .parent-formset {
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 0.75rem;
+    padding: 1.5rem;
+    transition: transform 0.5s ease;
+  }
+
+  .parent-formset:hover {
+    transform: scale(1.02);
+  }
+
+  /* Progress Bar */
+  .progress {
+    background: var(--glass-bg);
+    border-radius: 2rem;
+    height: 1.5rem;
+    border: 1px solid var(--input-border);
+  }
+
+  .progress-bar {
+    background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+    transition: width 0.5s ease;
+    box-shadow: var(--neon-glow);
+  }
+
+  /* Alerts */
+  .futuristic-alert {
+    background: rgba(239, 68, 68, 0.2);
+    border: 1px solid var(--danger-color);
+    color: var(--text-color);
+    border-radius: 0.75rem;
+    box-shadow: 0 0 10px var(--danger-color);
+  }
+
+  /* Invalid Feedback */
+  .invalid-feedback {
+    color: var(--danger-color);
+    font-size: 0.9rem;
+    text-shadow: 0 0 5px var(--danger-color);
+  }
+
+  /* Animations */
+  @keyframes animate-gradient {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  .animate-gradient {
+    background-size: 200% 200%;
+    animation: animate-gradient 5s ease infinite;
+  }
+
+  /* Responsive Design */
+  @media (max-width: 768px) {
+    .main-title {
+      font-size: 2rem;
+    }
+
+    .futuristic-card {
+      margin-bottom: 1.5rem;
+    }
+
+    .container {
+      padding: 1rem;
+    }
+  }
+
+  /* Accessibility */
+  .form-control[aria-invalid="true"], .form-select[aria-invalid="true"] {
+    border-color: var(--danger-color);
+    box-shadow: 0 0 10px var(--danger-color);
+  }
+
+  .form-label::after {
+    content: '*';
+    color: var(--danger-color);
+    margin-left: 0.25rem;
+  }
+
+  /* Tippy Custom Theme */
+  .tippy-box[data-theme='futuristic'] {
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--primary-color);
+    color: var(--text-color);
+    box-shadow: var(--neon-glow);
+  }
+
+  .tippy-arrow {
+    color: var(--primary-color);
+  }
+</style>
+{% endblock %}
